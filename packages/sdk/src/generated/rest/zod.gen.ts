@@ -541,7 +541,7 @@ export const zDocResponse = z.object({
 export const zDocumentLanguage = z.enum(['nl', 'en']);
 
 /**
- * Generates an "opleverdocument" (delivery document) for one list from the work notes of its
+ * Generates a delivery document for one list from the work notes of its
  * tasks, saves it as a doc of the list and announces it in the space's channel.
  */
 export const zCreateDeliveryDocumentRequest = z.object({
@@ -1463,6 +1463,22 @@ export const zPlanningMemberResponse = z.object({
 });
 
 /**
+ * Who hid the story points, and from whom.
+ */
+export const zPointLockResponse = z.object({
+  hidden_from: z.array(z.uuid()),
+  locked_by: z.uuid(),
+  locked_by_name: z.string(),
+});
+
+/**
+ * A space backlog's lock; `null` when everyone sees its points.
+ */
+export const zBacklogPointLockResponse = z.object({
+  point_lock: zPointLockResponse.nullable(),
+});
+
+/**
  * A workspace's story point scale.
  */
 export const zPointScaleBody = z.object({
@@ -2025,12 +2041,6 @@ export const zSprintLeadResponse = z.object({
   user_id: z.uuid(),
 });
 
-export const zSprintPointLockResponse = z.object({
-  hidden_from: z.array(z.uuid()),
-  locked_by: z.uuid(),
-  locked_by_name: z.string(),
-});
-
 /**
  * Where a sprint is in its life: `planned` → `active` → `completed`, never
  * backwards. Several sprints of a group may be active at once. Stored as
@@ -2054,7 +2064,7 @@ export const zPaginatedSprintResponse = z.object({
       id: z.uuid(),
       lead: zSprintLeadResponse.nullable(),
       name: z.string(),
-      point_lock: zSprintPointLockResponse.nullable(),
+      point_lock: zPointLockResponse.nullable(),
       progress: zProgressResponse,
       start_date: z.iso.date(),
       started_at: z.iso.datetime().nullable(),
@@ -2091,7 +2101,7 @@ export const zSprintResponse = z.object({
   id: z.uuid(),
   lead: zSprintLeadResponse.nullable(),
   name: z.string(),
-  point_lock: zSprintPointLockResponse.nullable(),
+  point_lock: zPointLockResponse.nullable(),
   progress: zProgressResponse,
   start_date: z.iso.date(),
   started_at: z.iso.datetime().nullable(),
@@ -6687,6 +6697,35 @@ export const zWorkspacesArchiveWorkspacesArchivePath = z.object({
  * OK
  */
 export const zWorkspacesArchiveWorkspacesArchiveResponse = zWorkspaceResponse;
+
+export const zSprintsUnlockBacklogPointsPath = z.object({
+  id: z.uuid(),
+});
+
+/**
+ * OK
+ */
+export const zSprintsUnlockBacklogPointsResponse = zBacklogPointLockResponse;
+
+export const zSprintsBacklogLockPath = z.object({
+  id: z.uuid(),
+});
+
+/**
+ * OK
+ */
+export const zSprintsBacklogLockResponse = zBacklogPointLockResponse;
+
+export const zSprintsLockBacklogPointsBody = zLockSprintPointsRequest;
+
+export const zSprintsLockBacklogPointsPath = z.object({
+  id: z.uuid(),
+});
+
+/**
+ * OK
+ */
+export const zSprintsLockBacklogPointsResponse = zBacklogPointLockResponse;
 
 export const zDashboardsListPath = z.object({
   id: z.uuid(),

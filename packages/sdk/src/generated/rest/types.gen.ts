@@ -371,6 +371,13 @@ export type BacklinkResponse = {
   updated_at: string;
 };
 
+/**
+ * A space backlog's lock; `null` when everyone sees its points.
+ */
+export type BacklogPointLockResponse = {
+  point_lock: PointLockResponse | null;
+};
+
 export type BackupRun = {
   bytes: number | null;
   details: unknown;
@@ -781,7 +788,7 @@ export type CreateDashboardRequest = {
 };
 
 /**
- * Generates an "opleverdocument" (delivery document) for one list from the work notes of its
+ * Generates a delivery document for one list from the work notes of its
  * tasks, saves it as a doc of the list and announces it in the space's channel.
  */
 export type CreateDeliveryDocumentRequest = {
@@ -2427,7 +2434,7 @@ export type PaginatedSprintResponse = {
     id: string;
     lead: SprintLeadResponse | null;
     name: string;
-    point_lock: SprintPointLockResponse | null;
+    point_lock: PointLockResponse | null;
     /**
      * Its non-archived tasks (subtasks included) and points now. After
      * completion only the finished work stays; see `completion`.
@@ -2974,6 +2981,18 @@ export type PlanningSprintResponse = {
   status: SprintStatus;
   workspace_id: string;
   workspace_name: string;
+};
+
+/**
+ * Who hid the story points, and from whom.
+ */
+export type PointLockResponse = {
+  /**
+   * The people who do not see the points.
+   */
+  hidden_from: Array<string>;
+  locked_by: string;
+  locked_by_name: string;
 };
 
 /**
@@ -3667,15 +3686,6 @@ export type SprintLeadResponse = {
   user_id: string;
 };
 
-export type SprintPointLockResponse = {
-  /**
-   * The people who do not see the points.
-   */
-  hidden_from: Array<string>;
-  locked_by: string;
-  locked_by_name: string;
-};
-
 export type SprintResponse = {
   /**
    * When the sprint was completed (set for `completed`).
@@ -3696,7 +3706,7 @@ export type SprintResponse = {
   id: string;
   lead: SprintLeadResponse | null;
   name: string;
-  point_lock: SprintPointLockResponse | null;
+  point_lock: PointLockResponse | null;
   /**
    * Its non-archived tasks (subtasks included) and points now. After
    * completion only the finished work stays; see `completion`.
@@ -18249,6 +18259,150 @@ export type WorkspacesArchiveWorkspacesArchiveResponses = {
 
 export type WorkspacesArchiveWorkspacesArchiveResponse =
   WorkspacesArchiveWorkspacesArchiveResponses[keyof WorkspacesArchiveWorkspacesArchiveResponses];
+
+export type SprintsUnlockBacklogPointsData = {
+  body?: never;
+  path: {
+    /**
+     * Workspace (space) id
+     */
+    id: string;
+  };
+  query?: never;
+  url: '/api/v1/workspaces/{id}/backlog/point-lock';
+};
+
+export type SprintsUnlockBacklogPointsErrors = {
+  /**
+   * Not logged in, or the session expired
+   */
+  401: ErrorResponse;
+  /**
+   * No `backlog.manage`, or someone else locked the points
+   */
+  403: ErrorResponse;
+  /**
+   * Not Found
+   */
+  404: ErrorResponse;
+  /**
+   * The space is archived
+   */
+  409: ErrorResponse;
+  /**
+   * Internal error
+   */
+  500: ErrorResponse;
+};
+
+export type SprintsUnlockBacklogPointsError = SprintsUnlockBacklogPointsErrors[keyof SprintsUnlockBacklogPointsErrors];
+
+export type SprintsUnlockBacklogPointsResponses = {
+  /**
+   * OK
+   */
+  200: BacklogPointLockResponse;
+};
+
+export type SprintsUnlockBacklogPointsResponse =
+  SprintsUnlockBacklogPointsResponses[keyof SprintsUnlockBacklogPointsResponses];
+
+export type SprintsBacklogLockData = {
+  body?: never;
+  path: {
+    /**
+     * Workspace (space) id
+     */
+    id: string;
+  };
+  query?: never;
+  url: '/api/v1/workspaces/{id}/backlog/point-lock';
+};
+
+export type SprintsBacklogLockErrors = {
+  /**
+   * Unauthorized
+   */
+  401: ErrorResponse;
+  /**
+   * Not Found
+   */
+  404: ErrorResponse;
+  /**
+   * Internal error
+   */
+  500: ErrorResponse;
+};
+
+export type SprintsBacklogLockError = SprintsBacklogLockErrors[keyof SprintsBacklogLockErrors];
+
+export type SprintsBacklogLockResponses = {
+  /**
+   * OK
+   */
+  200: BacklogPointLockResponse;
+};
+
+export type SprintsBacklogLockResponse = SprintsBacklogLockResponses[keyof SprintsBacklogLockResponses];
+
+export type SprintsLockBacklogPointsData = {
+  body: LockSprintPointsRequest;
+  path: {
+    /**
+     * Workspace (space) id
+     */
+    id: string;
+  };
+  query?: never;
+  url: '/api/v1/workspaces/{id}/backlog/point-lock';
+};
+
+export type SprintsLockBacklogPointsErrors = {
+  /**
+   * Malformed request body
+   */
+  400: ErrorResponse;
+  /**
+   * Not logged in, or the session expired
+   */
+  401: ErrorResponse;
+  /**
+   * No `backlog.manage`, or someone else locked the points
+   */
+  403: ErrorResponse;
+  /**
+   * Not Found
+   */
+  404: ErrorResponse;
+  /**
+   * The space is archived
+   */
+  409: ErrorResponse;
+  /**
+   * The body is not JSON
+   */
+  415: ErrorResponse;
+  /**
+   * No one besides the caller, too many people, or an unknown user
+   */
+  422: ErrorResponse;
+  /**
+   * Internal error
+   */
+  500: ErrorResponse;
+};
+
+export type SprintsLockBacklogPointsError = SprintsLockBacklogPointsErrors[keyof SprintsLockBacklogPointsErrors];
+
+export type SprintsLockBacklogPointsResponses = {
+  /**
+   * OK
+   */
+  200: BacklogPointLockResponse;
+};
+
+export type SprintsLockBacklogPointsResponse =
+  SprintsLockBacklogPointsResponses[keyof SprintsLockBacklogPointsResponses];
 
 export type DashboardsListData = {
   body?: never;

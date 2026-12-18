@@ -3,13 +3,16 @@ import { segment } from '../../../core/transport.ts';
 import type { CallOptions, RestHttp } from '../../../rest/request.ts';
 import type {
   SprintsAddTasksData,
+  SprintsBacklogLockData,
   SprintsCompleteData,
   SprintsCreateData,
   SprintsGetData,
   SprintsListData,
+  SprintsLockBacklogPointsData,
   SprintsLockPointsData,
   SprintsReturnToBacklogData,
   SprintsStartData,
+  SprintsUnlockBacklogPointsData,
   SprintsUnlockPointsData,
   SprintsUpdateData,
 } from '../types.gen.ts';
@@ -104,6 +107,35 @@ export function sprintsResource(http: RestHttp) {
         method: 'POST',
         path: `/sprints/${segment(String(id))}/tasks`,
         body: { kind: 'json', value: body },
+        options,
+      }),
+    backlogLock: (id: SprintsBacklogLockData['path']['id'], options?: CallOptions) =>
+      http.json({
+        schema: Z.zSprintsBacklogLockResponse,
+        operation: 'sprints_backlog_lock',
+        method: 'GET',
+        path: `/workspaces/${segment(String(id))}/backlog/point-lock`,
+        options,
+      }),
+    lockBacklogPoints: (
+      id: SprintsLockBacklogPointsData['path']['id'],
+      body: SprintsLockBacklogPointsData['body'],
+      options?: CallOptions,
+    ) =>
+      http.json({
+        schema: Z.zSprintsLockBacklogPointsResponse,
+        operation: 'sprints_lock_backlog_points',
+        method: 'PUT',
+        path: `/workspaces/${segment(String(id))}/backlog/point-lock`,
+        body: { kind: 'json', value: body },
+        options,
+      }),
+    unlockBacklogPoints: (id: SprintsUnlockBacklogPointsData['path']['id'], options?: CallOptions) =>
+      http.json({
+        schema: Z.zSprintsUnlockBacklogPointsResponse,
+        operation: 'sprints_unlock_backlog_points',
+        method: 'DELETE',
+        path: `/workspaces/${segment(String(id))}/backlog/point-lock`,
         options,
       }),
   };

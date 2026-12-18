@@ -17,6 +17,7 @@
     "typecheck": "pnpm sdk:typecheck && pnpm web:check && pnpm desktop:typecheck",
     "seed": "pnpm --filter @lavaup/sdk run seed",
     "seed:reset": "scripts/dev-db-reset.sh && pnpm seed",
+    "admin:create": "docker compose run --rm backend cargo run -q --bin lava-up -- create-admin",
     "dev": "pnpm stack:up && pnpm desktop:dev",
     "stack:up": "docker compose up -d --build --wait",
     "stack:down": "docker compose down",

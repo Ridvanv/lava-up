@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getUserProvider } from '#lib/providers/user/user-provider.svelte.js';
 	import ArchiveIcon from '@lucide/svelte/icons/archive';
 	import ListIcon from '@lucide/svelte/icons/list';
 	import PlusIcon from '@lucide/svelte/icons/plus';
@@ -44,6 +45,17 @@
 	);
 	const actions = new TaskActions(getAppProvider(), backlog, null);
 	const view = new SprintViewState({ hidden: ['due', 'list'] });
+	const user = getUserProvider();
+	// The backlog's points lock: who it hides the points from, and who is looking.
+	$effect(() => {
+		view.pointLockTarget = {
+			kind: 'backlog',
+			workspaceId: data.space.id,
+			groupIds: data.lists.map((list) => list.id)
+		};
+		view.pointLock = data.pointLock;
+		view.viewerId = user.me?.id ?? null;
+	});
 	const today = todayIso();
 	let groupBy = $state<GroupBy>({ kind: 'list' });
 	setTaskActions(actions);
@@ -161,7 +173,8 @@
 			<StarIcon class={shell.isFavorite(data.space.id) ? 'fill-warn text-warn' : 'text-ink2'} />
 		</Button>
 		<span class="text-[12.5px] text-ink3 tnum">
-			{backlog.tasks.length} tasks · {sumPoints(backlog.tasks)} pts
+			{backlog.tasks.length} tasks{#if !view.pointsHidden}
+				· {sumPoints(backlog.tasks)} pts{/if}
 		</span>
 		<div class="ml-auto flex items-center gap-1">
 			<Button variant="ghost" size="sm" class="text-ink2" href={automationsHref(data.space.id)}>

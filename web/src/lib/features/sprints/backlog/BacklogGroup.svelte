@@ -77,7 +77,7 @@
 			{group.label}
 		</span>
 		<span class="text-ink2 tnum">{rows.length}</span>
-		<span class="text-ink3 tnum">· {sumPoints(rows)} pts</span>
+		{#if !view.pointsHidden}<span class="text-ink3 tnum">· {sumPoints(rows)} pts</span>{/if}
 		{#if canAdd}
 			<Button
 				variant="ghost"

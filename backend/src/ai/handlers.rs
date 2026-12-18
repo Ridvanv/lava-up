@@ -137,7 +137,7 @@ pub async fn test(
     }))
 }
 
-/// Starts writing an opleverdocument from the work notes of a list's tasks in acceptance or
+/// Starts writing a delivery document from the work notes of a list's tasks in acceptance or
 /// done. It is saved as a doc of the list and posted in the space's channel; poll the run.
 #[utoipa::path(post, path = path::DELIVERY_DOCUMENTS, tag = "ai",
     request_body = CreateDeliveryDocumentRequest,

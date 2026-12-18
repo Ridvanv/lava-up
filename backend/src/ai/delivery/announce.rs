@@ -8,7 +8,7 @@ use crate::chat::{
     model::{Mention, MentionKind},
 };
 
-/// Posts "New opleverdocument …" in the space's channel. Failing to post never fails the
+/// Posts "New delivery document …" in the space's channel. Failing to post never fails the
 /// document; it is logged instead.
 pub(super) async fn announce(chat: &ChatService, job: &Job, doc_id: Uuid) -> bool {
     let (space_id, group, sprints) = (job.space_id, &job.group, &job.sprints);
@@ -53,7 +53,7 @@ pub(super) async fn announce(chat: &ChatService, job: &Job, doc_id: Uuid) -> boo
     };
     let tasks = if task_count == 1 { "task" } else { "tasks" };
     let body = format!(
-        "📄 New opleverdocument for @{list} ({scope}): @{name}\nIt covers {task_count} {tasks} \
+        "📄 New delivery document for @{list} ({scope}): @{name}\nIt covers {task_count} {tasks} \
 in acceptance or done, written by AI from their work notes for @{requester}. Review it before \
 sharing it with the client.",
         list = group.name,

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { StatusResponse, TaskResponse } from '@lavaup/sdk/rest';
 	import ColumnHeaderMenu from '../components/ColumnHeaderMenu.svelte';
+	import PointsLockButton from '../components/PointsLockButton.svelte';
 	import ColumnPicker from '../components/ColumnPicker.svelte';
 	import { gridMinWidth, listColumns, listGrid } from '../components/list-grid';
 	import type { SprintViewState } from '../sprint-view-state.svelte';
@@ -30,19 +31,22 @@
 <div role="table" aria-label="Backlog" class="px-6" style:min-width={`${String(minWidth)}px`}>
 	<div
 		role="row"
-		class="sticky top-0 z-10 grid h-9 items-center border-b border-line bg-panel pr-2"
+		class="group/header sticky top-0 z-10 grid h-9 items-center border-b border-line bg-panel pr-2"
 		style={`grid-template-columns: ${grid}`}
 	>
 		<span class="sticky-cell left-0"></span>
 		{#each columns as column (column)}
 			<div
 				role="columnheader"
-				class={column === 'name' ? 'sticky-cell left-[44px] flex items-center' : '-ml-1.5'}
+				class={column === 'name'
+					? 'sticky-cell left-[44px] flex items-center'
+					: '-ml-1.5 flex min-w-0 items-center'}
 			>
 				{#if column === 'group'}
 					<span class="px-1.5 text-[12px] text-ink2">{groupByLabel(groupBy)}</span>
 				{:else}
-					<ColumnHeaderMenu {column} {view} />
+					<ColumnHeaderMenu {column} {view} class="min-w-0" />
+					{#if column === 'points'}<PointsLockButton {view} />{/if}
 				{/if}
 			</div>
 		{/each}

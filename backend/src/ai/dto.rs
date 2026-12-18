@@ -71,7 +71,7 @@ pub enum DocumentLanguage {
     En,
 }
 
-/// Generates an "opleverdocument" (delivery document) for one list from the work notes of its
+/// Generates a delivery document for one list from the work notes of its
 /// tasks, saves it as a doc of the list and announces it in the space's channel.
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]

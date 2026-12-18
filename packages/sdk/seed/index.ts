@@ -63,7 +63,7 @@ const locked = works[0];
 if (locked !== undefined) {
   const hidden = people.developers.filter((developer) => locked.group.members.includes(developer)).slice(0, 3);
   console.log(
-    `Sprint points of ${locked.sprints.active.name} (${locked.group.name}) are hidden from: ${hidden.map((person) => person.email).join(', ')}`,
+    `Sprint points of ${locked.sprints.active.name} (${locked.group.name}) and the ${locked.space.name} backlog are hidden from: ${hidden.map((person) => person.email).join(', ')}`,
   );
 }
 console.log('with the password from SEED_USER_PASSWORD (default "lava up demo password").');

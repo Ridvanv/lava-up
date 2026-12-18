@@ -1,4 +1,4 @@
-import type { SprintPointLockResponse, TaskResponse } from '@lavaup/sdk/rest';
+import type { PointLockResponse, TaskResponse } from '@lavaup/sdk/rest';
 import type {
 	Calculation,
 	ColumnId,
@@ -7,6 +7,15 @@ import type {
 	SortDirection
 } from './sprint-list';
 import { matchesAssignees, matchesEpics } from './sprint-list';
+
+/** What a points lock covers: one sprint, or a space's backlog (its lists' tasks in no sprint). */
+export type PointLockTarget =
+	| { readonly kind: 'sprint'; readonly sprintId: string; readonly groupId: string }
+	| {
+			readonly kind: 'backlog';
+			readonly workspaceId: string;
+			readonly groupIds: readonly string[];
+	  };
 
 export type QuickFilter = 'all' | 'unassigned' | 'unestimated';
 
@@ -61,8 +70,8 @@ export class SprintViewState {
 	 * The sprint whose points column can be locked (set by the sprint layout; `null` elsewhere, such as
 	 * the backlog), its current lock, and who is looking.
 	 */
-	pointLockTarget = $state<{ sprintId: string; groupId: string } | null>(null);
-	pointLock = $state<SprintPointLockResponse | null>(null);
+	pointLockTarget = $state<PointLockTarget | null>(null);
+	pointLock = $state<PointLockResponse | null>(null);
 	viewerId = $state<string | null>(null);
 
 	/** The points are locked and hidden from the viewer: the column stays, its values do not show. */

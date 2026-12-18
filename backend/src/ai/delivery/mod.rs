@@ -1,4 +1,4 @@
-//! The "opleverdocument": a delivery document for the client or product owner, written by the
+//! The delivery document for the client or product owner, written by the
 //! configured AI from the work notes of the tasks that reached acceptance or done, saved as a doc
 //! of the list (of the sprint, when there is one) and announced in the space's channel.
 //!

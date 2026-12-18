@@ -32,7 +32,7 @@ export const load: PageServerLoad = async ({ locals, params, parent }) => {
 		})
 	);
 	// For "Group by" and the Status options: each list's statuses, dropdown custom fields and epics.
-	const [statuses, fields, epics] = await Promise.all([
+	const [statuses, fields, epics, pointLock] = await Promise.all([
 		Promise.all(
 			lists.map(
 				async (list) => [list.id, (await locals.api.api.statuses.list(list.id)).items] as const
@@ -54,7 +54,9 @@ export const load: PageServerLoad = async ({ locals, params, parent }) => {
 
 				return [list.id, page.items.filter((epic) => epic.archived_at === null)] as const;
 			})
-		)
+		),
+		// Who the backlog's story points are hidden from (the column stays, its values do not).
+		locals.api.api.sprints.backlogLock(space.id).then((body) => body.point_lock)
 	]);
 
 	return {
@@ -64,6 +66,7 @@ export const load: PageServerLoad = async ({ locals, params, parent }) => {
 		backlog: [...new Map(tasks.flat().map((task) => [task.id, task])).values()],
 		statuses: Object.fromEntries(statuses),
 		fields: Object.fromEntries(fields),
-		epics: Object.fromEntries(epics)
+		epics: Object.fromEntries(epics),
+		pointLock
 	};
 };

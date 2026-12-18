@@ -55,7 +55,11 @@
 	// The points column's lock: who it hides the points from, and who is looking.
 	const user = getUserProvider();
 	$effect(() => {
-		view.pointLockTarget = { sprintId: data.sprint.id, groupId: data.sprint.group_id };
+		view.pointLockTarget = {
+			kind: 'sprint',
+			sprintId: data.sprint.id,
+			groupId: data.sprint.group_id
+		};
 		view.pointLock = data.sprint.point_lock ?? null;
 		view.viewerId = user.me?.id ?? null;
 	});

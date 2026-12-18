@@ -51,7 +51,7 @@
 		if (run.status !== 'running') {
 			void loadRecent();
 			if (run.status === 'succeeded')
-				toast.success('Opleverdocument ready', { description: run.name });
+				toast.success('Delivery document ready', { description: run.name });
 
 			return;
 		}

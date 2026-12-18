@@ -5,12 +5,13 @@
 #   make electron   whole stack, then the Electron desktop app (only the app window opens)
 #   make up / down / logs / ps
 #   make seed       demo data; make seed-reset wipes the database and seeds again
+#   make admin      invite the first admin without the seed (EMAIL=... NAME="...")
 #   make check      SDK + web + desktop type checks, lint and unit tests
 
 APP_URL ?= http://localhost:3000
 
 .DEFAULT_GOAL := help
-.PHONY: help up down restart logs ps web electron desktop install check lint test backend-test seed seed-reset
+.PHONY: help up down restart logs ps web electron desktop install check lint test backend-test seed seed-reset admin
 
 help: ## Show the available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -64,3 +65,7 @@ seed: ## Seed the development database with demo data
 
 seed-reset: ## Wipe the development database and seed it again
 	pnpm seed:reset
+
+admin: ## Invite an admin without the seed: make admin EMAIL=you@company.com NAME="Your Name"
+	@test -n "$(EMAIL)" -a -n "$(NAME)" || { echo 'usage: make admin EMAIL=you@company.com NAME="Your Name"'; exit 1; }
+	pnpm admin:create --email "$(EMAIL)" --name "$(NAME)"

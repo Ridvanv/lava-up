@@ -4,7 +4,7 @@ import { describeApiError } from '#lib/features/sprints/describe-error.js';
 import type { AppProviderClass } from '#lib/providers/app/app-provider.js';
 import { defaultStatusIds, listsOf, projectsOf } from './ai-options';
 
-/** What the opleverdocument covers: space → project → list → sprints/backlog, and statuses. */
+/** What the delivery document covers: space → project → list → sprints/backlog, and statuses. */
 export class DeliveryScope {
 	spaceId = $state<string | null>(null);
 	/** A folder id, or `null` for the lists outside any folder. */

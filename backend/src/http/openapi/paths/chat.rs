@@ -52,7 +52,7 @@ use crate::{ai, chat, planner};
     tags(
         (name = "chat", description = "Realtime chat: channels for everyone or one space, private channels and direct messages, with structured mentions. Live hints arrive as chat_message and chat_typing events on the Connect stream."),
         (name = "people", description = "Statuses, presence (online while the app sends a heartbeat every minute) and a person's profile: their activity, open tasks and comments on tasks the caller can see."),
-        (name = "ai", description = "AI features: the provider settings (Anthropic, OpenAI or Groq with a model an admin picks) and generated documents such as the opleverdocument."),
+        (name = "ai", description = "AI features: the provider settings (Anthropic, OpenAI or Groq with a model an admin picks) and generated documents such as the delivery document."),
         (name = "planner", description = "Workload: everyone's capacity, working days, time off and scheduled work. Anyone edits their own; others need workspaces.manage."),
     )
 )]

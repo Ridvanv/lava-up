@@ -68,7 +68,7 @@
 				</div>
 				<Tabs.List class="w-full">
 					<Tabs.Trigger value="delivery">
-						<FileTextIcon class="size-3.5" />Opleverdocument
+						<FileTextIcon class="size-3.5" />Delivery document
 					</Tabs.Trigger>
 					{#if admin}
 						<Tabs.Trigger value="provider"><PlugIcon class="size-3.5" />Provider</Tabs.Trigger>

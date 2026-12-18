@@ -1,5 +1,5 @@
 //! AI features: the provider settings (Anthropic, OpenAI or Groq, with the model an admin picks)
-//! and documents written from the work in Lava Up, such as the "opleverdocument".
+//! and documents written from the work in Lava Up, such as the delivery document.
 
 pub mod client;
 pub mod delivery;

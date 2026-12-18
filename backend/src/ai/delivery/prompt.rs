@@ -66,7 +66,7 @@ pub(super) fn system_prompt(language: DocumentLanguage) -> String {
         ),
     };
     format!(
-        "You write an \"opleverdocument\": the delivery document a software team hands to its \
+        "You write a delivery document: the document a software team hands to its \
 client or product owner when work goes to acceptance. You get the project, the sprints and the \
 tasks that are in acceptance or done. Each task has its work notes: what the person who did the \
 work wrote when moving it to a status such as Acceptance. Tasks also carry assignees, story points \

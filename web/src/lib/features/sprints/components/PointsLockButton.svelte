@@ -14,7 +14,7 @@
 	import { describeApiError } from '../describe-error';
 	import type { SprintViewState } from '../sprint-view-state.svelte';
 
-	// Lock next to the "Sprint points" header: hide the sprint's points from chosen people. The column
+	// Lock next to the "Sprint points" header: hide a sprint's (or a space backlog's) points from people. The column
 	// stays for them, its values do not. Only whoever set the lock can change or remove it.
 	let { view }: { view: SprintViewState } = $props();
 
@@ -24,8 +24,13 @@
 	const target = $derived(view.pointLockTarget);
 	const lock = $derived(view.pointLock);
 	const mine = $derived(lock !== null && lock.locked_by === view.viewerId);
-	/** Anyone with sprints.manage may set a lock; only its owner may change it. */
-	const editable = $derived(lock === null ? user.can('sprints.manage') : mine);
+	/** Sprints: sprints.manage may set a lock; backlogs: backlog.manage. Only its owner may change it. */
+	const editable = $derived(
+		lock === null
+			? user.can(target?.kind === 'backlog' ? 'backlog.manage' : 'sprints.manage')
+			: mine
+	);
+	const scope = $derived(target?.kind === 'backlog' ? 'backlog' : 'sprint');
 
 	let open = $state(false);
 	let members = $state<GroupMemberResponse[]>([]);
@@ -39,9 +44,15 @@
 		picked = [...(lock?.hidden_from ?? [])];
 		loading = true;
 		try {
-			const page = await app.api.groups.listGroupsMembers(target.groupId, { limit: 100 });
+			const groupIds = target.kind === 'sprint' ? [target.groupId] : target.groupIds;
+			const pages = await Promise.all(
+				groupIds.map((groupId) => app.api.groups.listGroupsMembers(groupId, { limit: 100 }))
+			);
+			const people = new Map(
+				pages.flatMap((page) => page.items).map((member) => [member.user_id, member])
+			);
 
-			members = page.items
+			members = [...people.values()]
 				.filter((member) => member.status === 'active' && member.user_id !== view.viewerId)
 				.sort((left, right) => left.display_name.localeCompare(right.display_name));
 		} catch (error) {
@@ -73,26 +84,34 @@
 
 	function save(): void {
 		if (target === null) return;
-		const { sprintId } = target;
+		const body = { hidden_from: picked };
 
 		void run(
-			() => app.api.sprints.lockPoints(sprintId, { hidden_from: picked }),
+			() =>
+				target.kind === 'sprint'
+					? app.api.sprints.lockPoints(target.sprintId, body)
+					: app.api.sprints.lockBacklogPoints(target.workspaceId, body),
 			`Points hidden from ${String(picked.length)} ${picked.length === 1 ? 'person' : 'people'}`
 		);
 	}
 
 	function unlock(): void {
 		if (target === null) return;
-		const { sprintId } = target;
 
-		void run(() => app.api.sprints.unlockPoints(sprintId), 'Points visible to everyone');
+		void run(
+			() =>
+				target.kind === 'sprint'
+					? app.api.sprints.unlockPoints(target.sprintId)
+					: app.api.sprints.unlockBacklogPoints(target.workspaceId),
+			'Points visible to everyone'
+		);
 	}
 
 	const label = $derived(
 		lock === null
 			? 'Hide sprint points from people'
 			: view.pointsHidden
-				? `Sprint points hidden from you by ${lock.locked_by_name}`
+				? `Points hidden from you by ${lock.locked_by_name}`
 				: mine
 					? `Points hidden from ${String(lock.hidden_from.length)} people: change or unlock`
 					: `Points locked by ${lock.locked_by_name}`
@@ -116,9 +135,9 @@
 			{#if !editable}
 				<p class="text-[12.5px] text-ink2">
 					{#if view.pointsHidden}
-						{lock?.locked_by_name} hid this sprint's points from you.
+						{lock?.locked_by_name} hid this {scope}'s points from you.
 					{:else}
-						{lock?.locked_by_name} hid this sprint's points from
+						{lock?.locked_by_name} hid this {scope}'s points from
 						{lock?.hidden_from.length} people. Only they can unlock them.
 					{/if}
 				</p>

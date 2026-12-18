@@ -96,3 +96,50 @@ async fn only_the_locker_changes_or_removes_a_point_lock(db: PgPool) {
     // Unlocking without a lock changes nothing.
     admin.delete(&point_lock(&id)).await.assert_status(200);
 }
+
+fn backlog_lock(workspace_id: &str) -> String {
+    format!("/api/v1/workspaces/{workspace_id}/backlog/point-lock")
+}
+
+#[sqlx::test]
+async fn a_space_backlog_has_its_own_point_lock(db: PgPool) {
+    let app = TestApp::new(db);
+    let (_, admin) = app.logged_in("admin@example.com", Role::Admin).await;
+    let (owner_id, owner) = app.logged_in("po@example.com", Role::ProductOwner).await;
+    let (developer_id, developer) = app.logged_in("dev@example.com", Role::Developer).await;
+    let board = Board::new(&admin).await;
+    board.join(&admin, owner_id).await;
+    board.join(&admin, developer_id).await;
+    let path = backlog_lock(&board.workspace);
+
+    let none = developer.get(&path).await;
+    none.assert_status(200);
+    assert!(none.body["point_lock"].is_null());
+
+    // Developers cannot plan the backlog, so they cannot lock it.
+    developer
+        .put(&path, json!({ "hidden_from": [owner_id] }))
+        .await
+        .assert_status(403);
+
+    // A product owner (backlog.manage) locks it; the admin cannot change or remove that lock.
+    let locked = owner
+        .put(&path, json!({ "hidden_from": [developer_id] }))
+        .await;
+    locked.assert_status(200);
+    assert_eq!(locked.body["point_lock"]["locked_by"], json!(owner_id));
+    let seen = developer.get(&path).await;
+    assert_eq!(
+        seen.body["point_lock"]["hidden_from"],
+        json!([developer_id])
+    );
+    admin
+        .put(&path, json!({ "hidden_from": [developer_id] }))
+        .await
+        .assert_status(403);
+    admin.delete(&path).await.assert_status(403);
+
+    let unlocked = owner.delete(&path).await;
+    unlocked.assert_status(200);
+    assert!(developer.get(&path).await.body["point_lock"].is_null());
+}

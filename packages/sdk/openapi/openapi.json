@@ -954,7 +954,7 @@
     "/api/v1/ai/delivery-documents": {
       "post": {
         "tags": ["ai"],
-        "summary": "Starts writing an opleverdocument from the work notes of a list's tasks in acceptance or\ndone. It is saved as a doc of the list and posted in the space's channel; poll the run.",
+        "summary": "Starts writing a delivery document from the work notes of a list's tasks in acceptance or\ndone. It is saved as a doc of the list and posted in the space's channel; poll the run.",
         "operationId": "ai_create_delivery_document",
         "requestBody": {
           "content": {
@@ -24846,6 +24846,265 @@
         }
       }
     },
+    "/api/v1/workspaces/{id}/backlog/point-lock": {
+      "get": {
+        "tags": ["sprints"],
+        "summary": "The lock of a space's backlog: who its story points are hidden from, or\n`null`. `404` if the caller cannot see the space.",
+        "operationId": "sprints_backlog_lock",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Workspace (space) id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BacklogPointLockResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["sprints"],
+        "summary": "Hide the story points of the space's backlog (its tasks in no sprint)\nfrom the people named. Sets a new lock, owned by the caller, or changes\nthe caller's own lock. Requires `backlog.manage`.",
+        "operationId": "sprints_lock_backlog_points",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Workspace (space) id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LockSprintPointsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BacklogPointLockResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No `backlog.manage`, or someone else locked the points",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The space is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No one besides the caller, too many people, or an unknown user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["sprints"],
+        "summary": "Show the backlog's story points to everyone again. Only whoever locked\nthem can; without a lock nothing changes. Requires `backlog.manage`.",
+        "operationId": "sprints_unlock_backlog_points",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Workspace (space) id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BacklogPointLockResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No `backlog.manage`, or someone else locked the points",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The space is archived",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/workspaces/{id}/dashboards": {
       "get": {
         "tags": ["dashboards"],
@@ -29664,6 +29923,23 @@
           }
         }
       },
+      "BacklogPointLockResponse": {
+        "type": "object",
+        "description": "A space backlog's lock; `null` when everyone sees its points.",
+        "required": ["point_lock"],
+        "properties": {
+          "point_lock": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PointLockResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
       "BackupRun": {
         "type": "object",
         "required": ["bytes", "details", "error", "finished_at", "id", "kind", "object_name", "started_at", "status"],
@@ -30568,7 +30844,7 @@
       },
       "CreateDeliveryDocumentRequest": {
         "type": "object",
-        "description": "Generates an \"opleverdocument\" (delivery document) for one list from the work notes of its\ntasks, saves it as a doc of the list and announces it in the space's channel.",
+        "description": "Generates a delivery document for one list from the work notes of its\ntasks, saves it as a doc of the list and announces it in the space's channel.",
         "required": ["group_id"],
         "properties": {
           "announce": {
@@ -34075,7 +34351,7 @@
                 "point_lock": {
                   "oneOf": [
                     {
-                      "$ref": "#/components/schemas/SprintPointLockResponse",
+                      "$ref": "#/components/schemas/PointLockResponse",
                       "description": "Set when the story points are hidden from some people: the points\ncolumn still shows for them, its values do not. Only `locked_by` can\nchange or remove it."
                     },
                     {
@@ -35212,6 +35488,28 @@
             "format": "uuid"
           },
           "workspace_name": {
+            "type": "string"
+          }
+        }
+      },
+      "PointLockResponse": {
+        "type": "object",
+        "description": "Who hid the story points, and from whom.",
+        "required": ["hidden_from", "locked_by", "locked_by_name"],
+        "properties": {
+          "hidden_from": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The people who do not see the points."
+          },
+          "locked_by": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locked_by_name": {
             "type": "string"
           }
         }
@@ -36610,27 +36908,6 @@
           }
         }
       },
-      "SprintPointLockResponse": {
-        "type": "object",
-        "required": ["hidden_from", "locked_by", "locked_by_name"],
-        "properties": {
-          "hidden_from": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The people who do not see the points."
-          },
-          "locked_by": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "locked_by_name": {
-            "type": "string"
-          }
-        }
-      },
       "SprintResponse": {
         "type": "object",
         "required": [
@@ -36711,7 +36988,7 @@
           "point_lock": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/SprintPointLockResponse",
+                "$ref": "#/components/schemas/PointLockResponse",
                 "description": "Set when the story points are hidden from some people: the points\ncolumn still shows for them, its values do not. Only `locked_by` can\nchange or remove it."
               },
               {
@@ -39240,7 +39517,7 @@
     },
     {
       "name": "ai",
-      "description": "AI features: the provider settings (Anthropic, OpenAI or Groq with a model an admin picks) and generated documents such as the opleverdocument."
+      "description": "AI features: the provider settings (Anthropic, OpenAI or Groq with a model an admin picks) and generated documents such as the delivery document."
     },
     {
       "name": "planner",
