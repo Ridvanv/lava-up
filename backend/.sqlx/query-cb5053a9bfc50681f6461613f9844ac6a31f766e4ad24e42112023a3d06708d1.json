@@ -1,0 +1,191 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO notifications.notifications\n   (user_id, workspace_id, kind, resource_type, resource_id, actor_id, title, body)\nVALUES ($1, $2, $3, $4, $5, $6, $7, $8)\nRETURNING id, user_id, workspace_id, kind AS \"kind: NotificationKind\",\n          resource_type, resource_id, actor_id, title, body, created_at, read_at\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "notifications.notifications",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "notifications.notifications",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "notifications.notifications",
+            "name": "workspace_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "kind: NotificationKind",
+        "type_info": {
+          "Custom": {
+            "name": "notifications.notification_kind",
+            "kind": {
+              "Enum": [
+                "task_assigned",
+                "task_status_changed",
+                "comment_created",
+                "mention_created",
+                "sprint_started",
+                "sprint_completed",
+                "checklist_item_assigned",
+                "recurring_occurrence_created",
+                "timer_reminder",
+                "automation_triggered"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "notifications.notifications",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "resource_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "notifications.notifications",
+            "name": "resource_type"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "resource_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "notifications.notifications",
+            "name": "resource_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "actor_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "notifications.notifications",
+            "name": "actor_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "notifications.notifications",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "body",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "notifications.notifications",
+            "name": "body"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notifications.notifications",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "read_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notifications.notifications",
+            "name": "read_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "notifications.notification_kind",
+            "kind": {
+              "Enum": [
+                "task_assigned",
+                "task_status_changed",
+                "comment_created",
+                "mention_created",
+                "sprint_started",
+                "sprint_completed",
+                "checklist_item_assigned",
+                "recurring_occurrence_created",
+                "timer_reminder",
+                "automation_triggered"
+              ]
+            }
+          }
+        },
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "cb5053a9bfc50681f6461613f9844ac6a31f766e4ad24e42112023a3d06708d1"
+}

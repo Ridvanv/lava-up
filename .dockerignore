@@ -1,0 +1,13 @@
+# Build context for web/Dockerfile is the repository root: keep it small.
+.git
+.env
+backend
+desktop
+backups
+postman
+docs
+**/node_modules
+**/.svelte-kit
+**/build
+**/dist
+**/*.tsbuildinfo

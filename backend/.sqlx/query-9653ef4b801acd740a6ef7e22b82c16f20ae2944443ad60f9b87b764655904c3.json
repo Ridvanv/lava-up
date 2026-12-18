@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM tasks.task_checklist_items\nWHERE checklist_id = $1 AND parent_item_id IS NOT DISTINCT FROM $2\nORDER BY position, id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_checklist_items",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9653ef4b801acd740a6ef7e22b82c16f20ae2944443ad60f9b87b764655904c3"
+}

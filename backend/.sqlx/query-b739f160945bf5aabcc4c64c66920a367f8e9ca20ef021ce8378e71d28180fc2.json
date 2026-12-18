@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT work_group.workspace_id FROM tasks.custom_fields field\nJOIN workspaces.groups work_group ON work_group.id = field.group_id\nWHERE field.id = $1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.groups",
+            "name": "workspace_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b739f160945bf5aabcc4c64c66920a367f8e9ca20ef021ce8378e71d28180fc2"
+}

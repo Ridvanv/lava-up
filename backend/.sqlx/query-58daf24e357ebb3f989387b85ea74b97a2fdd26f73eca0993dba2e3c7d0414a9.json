@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT access_token_ciphertext, access_token_hint, encryption_key_ciphertext, folder,\n       interval_hours, updated_at\nFROM integrations.onedrive_settings\nWHERE singleton\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "access_token_ciphertext",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "integrations.onedrive_settings",
+            "name": "access_token_ciphertext"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "access_token_hint",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integrations.onedrive_settings",
+            "name": "access_token_hint"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "encryption_key_ciphertext",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "integrations.onedrive_settings",
+            "name": "encryption_key_ciphertext"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "folder",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integrations.onedrive_settings",
+            "name": "folder"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "interval_hours",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "integrations.onedrive_settings",
+            "name": "interval_hours"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "integrations.onedrive_settings",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "58daf24e357ebb3f989387b85ea74b97a2fdd26f73eca0993dba2e3c7d0414a9"
+}

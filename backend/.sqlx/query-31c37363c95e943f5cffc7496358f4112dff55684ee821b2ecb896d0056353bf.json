@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO tasks.backlog_point_locks (workspace_id, locked_by, hidden_from)\nVALUES ($1, $2, $3)\nON CONFLICT (workspace_id) DO UPDATE\nSET hidden_from = EXCLUDED.hidden_from,\n    updated_at = now()\nWHERE tasks.backlog_point_locks.locked_by = EXCLUDED.locked_by\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "31c37363c95e943f5cffc7496358f4112dff55684ee821b2ecb896d0056353bf"
+}

@@ -1,0 +1,73 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH scoped AS (\n    SELECT task_id FROM tasks.scope_tasks('sprint', $1, NULL, NULL, NULL, NULL, NULL)\n)\nSELECT task.id AS task_id, coalesce(task.story_points, 0) AS \"points!\",\n       task.status_id AS current_status,\n       change.occurred_at AS \"occurred_at?\",\n       change.details->>'from' AS \"from_status?\",\n        change.details->>'to' AS \"to_status?\"\nFROM scoped\nJOIN tasks.tasks task ON task.id = scoped.task_id\nLEFT JOIN tasks.task_activity change ON change.task_id = task.id\n    AND change.kind = 'status_changed'\nORDER BY task.id, change.occurred_at, change.id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "task_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "points!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "current_status",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "status_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "occurred_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_activity",
+            "name": "occurred_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "from_status?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "to_status?",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "0887b34d39adc73539d121eb91319ddefd204524164a6cc2bd5aabbe049dfc66"
+}

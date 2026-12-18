@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT field.kind::text AS \"kind!\"\nFROM tasks.custom_fields field\nJOIN workspaces.groups work_group ON work_group.id = field.group_id\nWHERE field.id = $1 AND work_group.workspace_id = $2 AND field.archived_at IS NULL\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "2a0c02718c4e25ae1981a9c2e9966e165cb601aefcaf52d4d34f870c3c5ff096"
+}

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id AS \"id!\" FROM (\n    SELECT created_by AS id FROM tasks.tasks WHERE id = $1 AND created_by IS NOT NULL\n    UNION SELECT user_id FROM tasks.task_assignees WHERE task_id = $1\n    UNION SELECT user_id FROM tasks.task_watchers WHERE task_id = $1\n) AS recipients ORDER BY id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "94456b64c81b425e45b75796b13a66d4e6e85e7b620b7f0ebaff04ce087d74dd"
+}

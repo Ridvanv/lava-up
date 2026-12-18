@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE workspaces.workspace_folders SET name = COALESCE($2, name), position = COALESCE($3, position) WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2326eeb847a3298343e9d2b3771f47fff6e05d856947c98fd5809f4e845d835f"
+}

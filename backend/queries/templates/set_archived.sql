@@ -1,0 +1,1 @@
+UPDATE workspaces.templates SET archived_at=CASE WHEN $2 THEN COALESCE(archived_at,now()) ELSE NULL END, updated_at=now() WHERE id=$1 RETURNING id,workspace_id,kind as "kind: TemplateKind",name,description,payload,created_by,created_at,updated_at,archived_at

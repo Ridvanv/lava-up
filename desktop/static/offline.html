@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-C2VcuLNFRFx6muJAIyKGv2ZwHxgSwYW1xTsO9OtkYhw='" />
+		<title>Lava Up — Offline</title>
+		<style>
+			html { color-scheme: dark; }
+			body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #111116; color: #f4f2f8; font: 13px/1.5 system-ui, sans-serif; }
+			main { text-align: center; max-width: 360px; padding: 16px; }
+			h1 { font-size: 20px; font-weight: 600; margin: 0 0 6px; }
+			p { color: #a5a2b1; margin: 0 0 20px; }
+			button { height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: #7655f6; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+			button:focus-visible { outline: 2px solid #9a7bff; outline-offset: 2px; }
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1>Can't reach Lava Up</h1>
+			<p>Check your connection, or make sure the local stack is running (pnpm stack:up).</p>
+			<button id="retry" type="button">Try again</button>
+		</main>
+		<script>document.getElementById('retry').addEventListener('click',()=>{const t=new URLSearchParams(location.search).get('retry');if(t&&/^https?:\/\//.test(t))location.href=t;});</script>
+	</body>
+</html>

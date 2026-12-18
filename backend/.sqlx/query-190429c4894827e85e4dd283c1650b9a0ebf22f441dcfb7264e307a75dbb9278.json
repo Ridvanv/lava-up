@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT task.id FROM tasks.tasks task\nJOIN workspaces.groups grp ON grp.id = task.group_id\nJOIN workspaces.workspaces workspace ON workspace.id = task.workspace_id\nWHERE task.workspace_id = $1 AND task.due_date = $2\n  AND task.archived_at IS NULL\n  AND grp.archived_at IS NULL AND workspace.archived_at IS NULL\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "190429c4894827e85e4dd283c1650b9a0ebf22f441dcfb7264e307a75dbb9278"
+}

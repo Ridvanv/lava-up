@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE docs.doc_pages SET parent_page_id = $2, depth = $3, updated_at = clock_timestamp()\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a7cf107576967a0e9eb5e7a52f9ca7be764d97228fe3e09b46629050692cbb94"
+}

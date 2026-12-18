@@ -1,0 +1,35 @@
+{
+  "name": "lava-up",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "sdk:generate": "pnpm --filter @lavaup/sdk run generate",
+    "sdk:check": "pnpm --filter @lavaup/sdk run check",
+    "sdk:typecheck": "pnpm --filter @lavaup/sdk run typecheck",
+    "sdk:lint": "pnpm --filter @lavaup/sdk run lint",
+    "sdk:test": "pnpm --filter @lavaup/sdk run test",
+    "sdk:build": "pnpm --filter @lavaup/sdk run build",
+    "sdk:contract": "pnpm --filter @lavaup/sdk run contract",
+    "typecheck": "pnpm sdk:typecheck && pnpm web:check && pnpm desktop:typecheck",
+    "seed": "pnpm --filter @lavaup/sdk run seed",
+    "seed:reset": "scripts/dev-db-reset.sh && pnpm seed",
+    "dev": "pnpm stack:up && pnpm desktop:dev",
+    "stack:up": "docker compose up -d --build --wait",
+    "stack:down": "docker compose down",
+    "stack:logs": "docker compose logs -f web backend proxy",
+    "web:dev": "pnpm --filter web dev",
+    "web:build": "pnpm --filter web build",
+    "web:check": "pnpm --filter web check",
+    "web:lint": "pnpm --filter web lint",
+    "web:test": "pnpm --filter web exec vitest run --project server",
+    "desktop:dev": "pnpm --filter @lavaup/desktop dev",
+    "desktop:build": "pnpm --filter @lavaup/desktop build",
+    "desktop:start": "pnpm desktop:build && pnpm --filter @lavaup/desktop start",
+    "desktop:typecheck": "pnpm --filter @lavaup/desktop typecheck",
+    "desktop:test": "pnpm --filter @lavaup/desktop test"
+  }
+}

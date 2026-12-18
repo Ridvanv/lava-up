@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.tasks SET position = numbered.rank * $4\nFROM (SELECT id, row_number() OVER (ORDER BY position, id) AS rank FROM tasks.tasks\n      WHERE group_id = $1 AND parent_task_id IS NOT DISTINCT FROM $2 AND id <> $3)\n     AS numbered\nWHERE tasks.id = numbered.id\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c8e54873a340c0383289d636047cb32f8206ef9a4850bd2bab0db5e215c601bb"
+}

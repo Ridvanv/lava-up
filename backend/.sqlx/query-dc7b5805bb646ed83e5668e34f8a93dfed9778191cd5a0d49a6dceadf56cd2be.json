@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT feature AS \"feature!: Feature\",\n       workspaces.workspace_feature_enabled($1, feature) AS \"enabled!\"\nFROM unnest(enum_range(NULL::workspaces.workspace_feature)) AS feature\nORDER BY feature\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "feature!: Feature",
+        "type_info": {
+          "Custom": {
+            "name": "workspaces.workspace_feature",
+            "kind": {
+              "Enum": [
+                "docs",
+                "dashboards",
+                "automations",
+                "reporting",
+                "sharing",
+                "coediting"
+              ]
+            }
+          }
+        },
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "enabled!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "dc7b5805bb646ed83e5668e34f8a93dfed9778191cd5a0d49a6dceadf56cd2be"
+}

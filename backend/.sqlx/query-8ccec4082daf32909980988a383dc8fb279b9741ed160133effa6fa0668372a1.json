@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE dashboards.dashboard_widgets\nSET x = $2, y = $3, width = $4, height = $5\nWHERE id = $1 AND dashboard_id = $6\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8ccec4082daf32909980988a383dc8fb279b9741ed160133effa6fa0668372a1"
+}

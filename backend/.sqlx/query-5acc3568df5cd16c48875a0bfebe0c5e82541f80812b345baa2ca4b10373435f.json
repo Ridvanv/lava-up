@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sprint.id, sprint.name, sprint.end_date AS \"end_date!\",\n       sprint.completed_at AS \"completed_at!\",\n       (SELECT to_jsonb(done) - 'sprint_id' - 'completed_by'\n        FROM tasks.sprint_completions done WHERE done.sprint_id = sprint.id)\n       AS \"completion!: Json<SprintCompletion>\"\nFROM tasks.sprints sprint\nJOIN tasks.sprint_completions done ON done.sprint_id = sprint.id\nWHERE sprint.group_id = $1\nORDER BY sprint.completed_at DESC, sprint.id DESC\nLIMIT 20\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "end_date!",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "end_date"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "completed_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "completed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "completion!: Json<SprintCompletion>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "5acc3568df5cd16c48875a0bfebe0c5e82541f80812b345baa2ca4b10373435f"
+}

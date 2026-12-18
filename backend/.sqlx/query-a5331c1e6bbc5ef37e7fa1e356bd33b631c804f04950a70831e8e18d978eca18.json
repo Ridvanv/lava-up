@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT page.doc_id, page.workspace_id,\n       (page.archived_at IS NOT NULL OR doc.archived_at IS NOT NULL) AS \"archived!\"\nFROM docs.doc_pages page\nJOIN docs.docs doc ON doc.id = page.doc_id\nWHERE page.id = $1\n  AND docs.doc_is_visible(page.doc_id, $2,\n        EXISTS (SELECT 1 FROM auth.users actor\n                WHERE actor.id = $2 AND actor.role = 'admin'))\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "doc_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "doc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "workspace_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "archived!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "a5331c1e6bbc5ef37e7fa1e356bd33b631c804f04950a70831e8e18d978eca18"
+}

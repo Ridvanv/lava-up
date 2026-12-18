@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.task_comments SET body = $2, edited_at = now() WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "aa2490e5cd81fabb8ca09472b1e5a64bc7eb2cc4a80d05637ef4a55cced16afb"
+}

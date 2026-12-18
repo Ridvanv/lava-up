@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.tasks\nSET title = COALESCE($2, title),\n    description = CASE WHEN $3 THEN $4 ELSE description END,\n    status_id = COALESCE($5, status_id),\n    kind = COALESCE($6, kind),\n    priority = CASE WHEN $7 THEN $8 ELSE priority END,\n    start_date = CASE WHEN $9 THEN $10 ELSE start_date END,\n    due_date = CASE WHEN $11 THEN $12 ELSE due_date END,\n    story_points = CASE WHEN $13 THEN $14 ELSE story_points END\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Text",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "tasks.task_kind",
+            "kind": {
+              "Enum": [
+                "task",
+                "milestone"
+              ]
+            }
+          }
+        },
+        "Bool",
+        {
+          "Custom": {
+            "name": "tasks.task_priority",
+            "kind": {
+              "Enum": [
+                "urgent",
+                "high",
+                "normal",
+                "low"
+              ]
+            }
+          }
+        },
+        "Bool",
+        "Date",
+        "Bool",
+        "Date",
+        "Bool",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bb5a5ff8f8dd350481d86d10f50b14a4d7d5f5b473b6bcfe1a293fd5139ab374"
+}

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n    SELECT 1 FROM tasks.tasks task JOIN tasks.sprints sprint ON sprint.id = task.sprint_id\n    WHERE task.id = $1 AND sprint.status = 'completed'\n) AS \"completed!\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "completed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "f19c6ed764c138d9a26cded5bfea8f0e95259a14e36f54aae1ac3b6d82cad440"
+}

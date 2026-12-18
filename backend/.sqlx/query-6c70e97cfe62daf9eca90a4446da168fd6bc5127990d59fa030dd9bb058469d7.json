@@ -1,0 +1,174 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT file.id, file.workspace_id, file.task_id, file.page_id, file.comment_id,\n       file.filename, file.content_type, file.size_bytes, file.checksum_sha256,\n       file.object_key, file.uploaded_by, uploader.display_name AS \"uploader_name?\",\n       file.created_at\nFROM tasks.attachments file\nLEFT JOIN auth.users uploader ON uploader.id = file.uploaded_by\nWHERE ($1::uuid IS NULL OR file.id = $1)\n  AND ($2::uuid IS NULL OR file.task_id = $2)\n  AND ($3::uuid IS NULL OR file.page_id = $3)\nORDER BY file.id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.attachments",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.attachments",
+            "name": "workspace_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "task_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.attachments",
+            "name": "task_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "page_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.attachments",
+            "name": "page_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "comment_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.attachments",
+            "name": "comment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "filename",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.attachments",
+            "name": "filename"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "content_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.attachments",
+            "name": "content_type"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "size_bytes",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "tasks.attachments",
+            "name": "size_bytes"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "checksum_sha256",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.attachments",
+            "name": "checksum_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "object_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.attachments",
+            "name": "object_key"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "uploaded_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.attachments",
+            "name": "uploaded_by"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "uploader_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.attachments",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "6c70e97cfe62daf9eca90a4446da168fd6bc5127990d59fa030dd9bb058469d7"
+}

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT is_team FROM workspaces.workspaces WHERE id = $1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "is_team",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspaces",
+            "name": "is_team"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "7325287637d1fb8236965ae21f350d4f14fc575c3b58f05395622dbd0895f1d6"
+}

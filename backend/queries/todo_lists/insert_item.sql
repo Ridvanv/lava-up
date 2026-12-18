@@ -1,0 +1,1 @@
+INSERT INTO workspaces.todo_items (id,todo_list_id,workspace_id,text,position,created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id,todo_list_id,workspace_id,text,done,position,created_by,created_at,updated_at

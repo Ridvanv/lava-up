@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Active lists of a space the viewer can see. $1 space, $2 viewer, $3 sees_all.\nSELECT id\nFROM workspaces.groups work_group\nWHERE workspace_id = $1\n  AND archived_at IS NULL\n  AND ($3 OR EXISTS (\n       SELECT 1 FROM workspaces.group_members member\n       WHERE member.group_id = work_group.id AND member.user_id = $2))\nORDER BY id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.groups",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "10aa822fbbe9370821edf282a6852be3e0ec399f222bf92333baa9ad2d214ebf"
+}

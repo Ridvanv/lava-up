@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO docs.doc_page_snapshots (page_id, workspace_id, up_to_sequence, state)\nVALUES ($1, $2, $3, $4)\nON CONFLICT (page_id, up_to_sequence) DO NOTHING\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "87baf0210d0815b674c55e90884dc9c48e227d5ddad1ec7498e1c900a804ba71"
+}

@@ -1,0 +1,147 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- The sprints behind planning tasks, with their project (group) and space.\nSELECT task.id AS \"task_id!\", sprint.id, sprint.name, sprint.status AS \"status: SprintStatus\",\n       sprint.start_date, sprint.end_date, grp.id AS group_id, grp.name AS group_name,\n       space.id AS workspace_id, space.name AS workspace_name\nFROM tasks.tasks task\nJOIN tasks.sprints sprint ON sprint.id = task.planned_sprint_id\nJOIN workspaces.groups grp ON grp.id = sprint.group_id\nJOIN workspaces.workspaces space ON space.id = grp.workspace_id\nWHERE task.id = ANY($1)\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "task_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "status: SprintStatus",
+        "type_info": {
+          "Custom": {
+            "name": "tasks.sprint_status",
+            "kind": {
+              "Enum": [
+                "planned",
+                "active",
+                "completed"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "start_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "start_date"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "end_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "end_date"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.groups",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "group_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.groups",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspaces",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "workspace_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspaces",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "6a864529710f3590ea7a7e94f21a7c70701eca37bf75124e168643595aef38fd"
+}

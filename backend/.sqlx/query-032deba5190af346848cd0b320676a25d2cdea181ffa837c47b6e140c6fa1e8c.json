@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.custom_fields SET position = ordered.position\nFROM unnest($2::uuid[]) WITH ORDINALITY AS ordered(id, position)\nWHERE custom_fields.id = ordered.id AND custom_fields.group_id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "032deba5190af346848cd0b320676a25d2cdea181ffa837c47b6e140c6fa1e8c"
+}

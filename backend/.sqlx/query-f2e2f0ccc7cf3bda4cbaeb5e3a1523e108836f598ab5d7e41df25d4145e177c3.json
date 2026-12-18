@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, kind AS \"kind: LinkKind\", source_task_id, target_task_id, created_at\nFROM tasks.task_links WHERE id = $1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_links",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind: LinkKind",
+        "type_info": {
+          "Custom": {
+            "name": "tasks.task_link_kind",
+            "kind": {
+              "Enum": [
+                "blocks",
+                "relates_to"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "tasks.task_links",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "source_task_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_links",
+            "name": "source_task_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "target_task_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_links",
+            "name": "target_task_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_links",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f2e2f0ccc7cf3bda4cbaeb5e3a1523e108836f598ab5d7e41df25d4145e177c3"
+}

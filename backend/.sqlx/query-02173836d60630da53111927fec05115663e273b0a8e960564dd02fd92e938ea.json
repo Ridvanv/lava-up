@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id AS \"id!\" FROM (\n    SELECT requested.id\n    FROM unnest($3::uuid[]) AS requested(id)\n    JOIN auth.users account ON account.id = requested.id\n    WHERE account.status <> 'deactivated'\n      AND EXISTS (SELECT 1 FROM workspaces.group_members member\n                  WHERE member.group_id = $2 AND member.user_id = requested.id)\n    UNION\n    SELECT watcher.user_id FROM tasks.task_watchers watcher\n    WHERE watcher.task_id = $1 AND $4\n) AS recipients ORDER BY id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "02173836d60630da53111927fec05115663e273b0a8e960564dd02fd92e938ea"
+}

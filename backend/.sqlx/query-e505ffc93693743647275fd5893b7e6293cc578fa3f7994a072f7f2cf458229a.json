@@ -1,0 +1,133 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT link.id, link.kind AS \"kind: LinkKind\",\n       link.source_task_id = $1 AS \"is_source!\",\n       other.id AS other_task_id,\n       work_group.key || '-' || other.number AS \"other_key!\",\n       other.title AS other_title, other.group_id AS other_group_id,\n       jsonb_build_object('id', status.id, 'name', status.name, 'color', status.color,\n                          'category', status.category) AS \"other_status!: Json<StatusLabel>\",\n       other.archived_at AS other_archived_at, link.created_at\nFROM tasks.task_links link\nJOIN tasks.tasks other ON other.id = CASE WHEN link.source_task_id = $1\n                                    THEN link.target_task_id\n                                    ELSE link.source_task_id END\nJOIN workspaces.groups work_group ON work_group.id = other.group_id\nJOIN workspaces.workspaces workspace ON workspace.id = work_group.workspace_id\nJOIN workspaces.statuses status ON status.id = other.status_id\nWHERE (link.source_task_id = $1 OR link.target_task_id = $1)\n  AND ($3 OR (workspace.archived_at IS NULL AND work_group.archived_at IS NULL\n       AND EXISTS (SELECT 1 FROM workspaces.group_members member\n                   WHERE member.group_id = other.group_id AND member.user_id = $2)))\nORDER BY link.id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_links",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind: LinkKind",
+        "type_info": {
+          "Custom": {
+            "name": "tasks.task_link_kind",
+            "kind": {
+              "Enum": [
+                "blocks",
+                "relates_to"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "tasks.task_links",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "is_source!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "other_task_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "other_key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "other_title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "other_group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "other_status!: Json<StatusLabel>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "other_archived_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "archived_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_links",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      null,
+      false,
+      false,
+      null,
+      true,
+      false
+    ]
+  },
+  "hash": "e505ffc93693743647275fd5893b7e6293cc578fa3f7994a072f7f2cf458229a"
+}

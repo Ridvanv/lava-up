@@ -1,0 +1,90 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO ops.audit_events\n    (action, actor_id, target_user_id, workspace_id, group_id, ip_address, details)\nVALUES ($1, $2, $3, $4, $5, $6, $7)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        {
+          "Custom": {
+            "name": "ops.audit_action",
+            "kind": {
+              "Enum": [
+                "user_invited",
+                "user_activated",
+                "user_role_changed",
+                "user_deactivated",
+                "user_reactivated",
+                "sessions_revoked",
+                "password_changed",
+                "password_reset",
+                "account_locked",
+                "refresh_token_reused",
+                "workspace_created",
+                "workspace_updated",
+                "workspace_archived",
+                "workspace_restored",
+                "workspace_member_added",
+                "workspace_member_removed",
+                "two_factor_enabled",
+                "two_factor_disabled",
+                "two_factor_reset",
+                "recovery_code_used",
+                "recovery_codes_regenerated",
+                "group_created",
+                "group_updated",
+                "group_archived",
+                "group_restored",
+                "group_member_added",
+                "group_member_removed",
+                "workspace_folder_created",
+                "workspace_folder_updated",
+                "workspace_folder_archived",
+                "workspace_folder_restored",
+                "group_folder_changed",
+                "task_list_link_created",
+                "task_list_link_removed",
+                "share_link_created",
+                "share_link_revoked",
+                "share_grant_created",
+                "share_grant_revoked",
+                "workspace_member_role_changed",
+                "field_visibility_changed",
+                "feature_gate_changed",
+                "todo_list_created",
+                "todo_list_updated",
+                "todo_list_archived",
+                "todo_list_restored",
+                "todo_item_created",
+                "todo_item_updated",
+                "todo_item_deleted",
+                "template_created",
+                "template_updated",
+                "template_archived",
+                "template_restored",
+                "template_instantiated",
+                "github_branch_linked",
+                "github_branch_unlinked",
+                "github_branch_created",
+                "github_webhook_received",
+                "onedrive_backup_started",
+                "onedrive_backup_completed",
+                "onedrive_backup_failed",
+                "workspace_profile_updated",
+                "integration_settings_updated"
+              ]
+            }
+          }
+        },
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Inet",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3e12b685cf7f1a7b6f5e6fd24f20462dca6dc964904c488178d2f1010301575b"
+}

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO workspaces.group_teams (group_id, workspace_id, team_id, added_by)\nVALUES ($1, $2, $3, $4)\nON CONFLICT (group_id, team_id) DO NOTHING\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "041ee42a15a2076b699456a1bdf3d81f076ae990f611022a7d7bb46bbd12e36a"
+}

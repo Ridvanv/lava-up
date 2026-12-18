@@ -1,0 +1,70 @@
+// Week 23l: live field/view awareness and versioned field value sharing.
+syntax = "proto3";
+
+package lavaup.live.v1;
+
+// Reports ephemeral presence on a task view (list/board/dashboard context).
+message TaskViewPresenceRequest {
+  // Task view/group context id.
+  string group_id = 1;
+  // Client-generated connection id, as a UUID.
+  string connection_id = 2;
+  // Opaque view identifier chosen by client (e.g. "board", "list").
+  string view = 3;
+  // Optional task cursor/focus id.
+  optional string task_id = 4;
+  // Optional field focus id.
+  optional string field_id = 5;
+  // Display name shown to collaborators.
+  string user_name = 6;
+  // Collaborator color.
+  string color = 7;
+}
+
+// Empty acknowledgement; presence is never stored.
+message TaskViewPresenceResponse {}
+
+// Reports ephemeral presence while editing/viewing a task field cell.
+message TaskFieldPresenceRequest {
+  // Task being viewed/edited.
+  string task_id = 1;
+  // Field being viewed/edited.
+  string field_id = 2;
+  // Client-generated connection id, as a UUID.
+  string connection_id = 3;
+  // Opaque cursor/selection metadata from client.
+  bytes cursor = 4;
+  // Display name shown to collaborators.
+  string user_name = 5;
+  // Collaborator color.
+  string color = 6;
+}
+
+// Empty acknowledgement; presence is never stored.
+message TaskFieldPresenceResponse {}
+
+// Versioned field value update with conflict detection.
+message UpdateTaskFieldValueRequest {
+  // Task to update.
+  string task_id = 1;
+  // Field to update.
+  string field_id = 2;
+  // JSON-encoded field value (same shape as REST), or empty to clear.
+  bytes value_json = 3;
+  // True to clear the value.
+  bool clear = 4;
+  // Optional optimistic conflict token from last seen field update timestamp (RFC3339 UTC).
+  string expected_updated_at = 5;
+}
+
+// Result of a versioned field update.
+message UpdateTaskFieldValueResponse {
+  // Task id.
+  string task_id = 1;
+  // Field id.
+  string field_id = 2;
+  // New value as JSON bytes, or empty when cleared.
+  bytes value_json = 3;
+  // Current field value timestamp, RFC3339 UTC.
+  string updated_at = 4;
+}

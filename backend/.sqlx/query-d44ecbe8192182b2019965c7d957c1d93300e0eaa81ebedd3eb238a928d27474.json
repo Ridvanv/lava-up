@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE tree AS (\n    SELECT id, 0 AS level FROM tasks.tasks WHERE id = $1\n    UNION ALL\n    SELECT child.id, tree.level + 1 FROM tasks.tasks child JOIN tree ON child.parent_task_id = tree.id\n    WHERE $2 AND child.archived_at IS NULL)\nSELECT task.id AS \"id!\", tree.level AS \"level!\" FROM tasks.tasks task JOIN tree ON tree.id = task.id\nORDER BY tree.level, task.position, task.id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "level!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "d44ecbe8192182b2019965c7d957c1d93300e0eaa81ebedd3eb238a928d27474"
+}

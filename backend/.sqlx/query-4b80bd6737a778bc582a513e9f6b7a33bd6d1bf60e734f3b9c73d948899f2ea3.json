@@ -1,0 +1,150 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO dashboards.dashboards (workspace_id, owner_id, name, visibility, group_id)\nVALUES ($1, $2, $3, $4::dashboards.dashboard_visibility, $5)\nRETURNING id, workspace_id, group_id, owner_id,\n          visibility AS \"visibility: DashboardVisibility\", name,\n          created_at, updated_at, archived_at\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboards",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboards",
+            "name": "workspace_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboards",
+            "name": "group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "owner_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboards",
+            "name": "owner_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "visibility: DashboardVisibility",
+        "type_info": {
+          "Custom": {
+            "name": "dashboards.dashboard_visibility",
+            "kind": {
+              "Enum": [
+                "private",
+                "workspace",
+                "group"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboards",
+            "name": "visibility"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboards",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboards",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboards",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "archived_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboards",
+            "name": "archived_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Varchar",
+        {
+          "Custom": {
+            "name": "dashboards.dashboard_visibility",
+            "kind": {
+              "Enum": [
+                "private",
+                "workspace",
+                "group"
+              ]
+            }
+          }
+        },
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "4b80bd6737a778bc582a513e9f6b7a33bd6d1bf60e734f3b9c73d948899f2ea3"
+}

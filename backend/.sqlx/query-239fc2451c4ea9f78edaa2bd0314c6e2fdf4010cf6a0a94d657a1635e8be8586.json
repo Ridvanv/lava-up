@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO ops.jobs (kind, payload, unique_key, run_at)\nVALUES ($1, $2, $3, COALESCE($4::timestamptz, clock_timestamp()))\nON CONFLICT (unique_key) DO NOTHING\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        {
+          "Custom": {
+            "name": "ops.job_kind",
+            "kind": {
+              "Enum": [
+                "recurrence_occurrence",
+                "timer_reminder",
+                "automation_activity",
+                "automation_due_date",
+                "doc_page_sync",
+                "onedrive_backup"
+              ]
+            }
+          }
+        },
+        "Jsonb",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "239fc2451c4ea9f78edaa2bd0314c6e2fdf4010cf6a0a94d657a1635e8be8586"
+}

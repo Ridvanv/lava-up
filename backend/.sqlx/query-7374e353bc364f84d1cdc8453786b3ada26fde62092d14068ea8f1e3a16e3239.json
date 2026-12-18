@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE workspaces.workspace_folders SET archived_at = CASE WHEN $2 THEN now() ELSE NULL END WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7374e353bc364f84d1cdc8453786b3ada26fde62092d14068ea8f1e3a16e3239"
+}

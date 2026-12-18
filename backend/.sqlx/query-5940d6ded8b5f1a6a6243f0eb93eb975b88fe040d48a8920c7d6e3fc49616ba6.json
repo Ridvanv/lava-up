@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE auth.users SET password_hash = $2, status = 'active', password_changed_at = now()\nWHERE id = $1 AND status = 'invited'\nRETURNING email\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "email"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "5940d6ded8b5f1a6a6243f0eb93eb975b88fe040d48a8920c7d6e3fc49616ba6"
+}

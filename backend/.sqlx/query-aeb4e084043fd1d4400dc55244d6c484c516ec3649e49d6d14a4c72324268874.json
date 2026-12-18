@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ops.jobs\nSET status = CASE WHEN attempts >= max_attempts THEN 'failed'::ops.job_status\n                  ELSE 'queued'::ops.job_status END,\n    finished_at = CASE WHEN attempts >= max_attempts THEN clock_timestamp() END,\n    run_at = clock_timestamp() + make_interval(secs => $3::float8),\n    locked_until = NULL,\n    last_error = $2\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "aeb4e084043fd1d4400dc55244d6c484c516ec3649e49d6d14a4c72324268874"
+}

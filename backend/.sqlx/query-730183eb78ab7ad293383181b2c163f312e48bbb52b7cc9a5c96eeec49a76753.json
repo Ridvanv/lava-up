@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO docs.doc_page_subscriptions\n    (page_id, workspace_id, user_id, connection_id)\nSELECT page.id, $2, $3, $4\nFROM docs.doc_pages page JOIN docs.docs doc ON doc.id = page.doc_id\nWHERE page.id = $1 AND page.archived_at IS NULL AND doc.archived_at IS NULL\n  AND docs.doc_is_visible(page.doc_id, $3,\n        EXISTS (SELECT 1 FROM auth.users actor\n                WHERE actor.id = $3 AND actor.role = 'admin'))\nON CONFLICT (page_id, connection_id)\nDO UPDATE SET last_seen_at = clock_timestamp()\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "730183eb78ab7ad293383181b2c163f312e48bbb52b7cc9a5c96eeec49a76753"
+}

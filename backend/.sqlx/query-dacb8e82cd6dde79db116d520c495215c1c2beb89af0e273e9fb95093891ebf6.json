@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE workspaces.statuses SET archived_at = now() WHERE group_id = $1 AND is_default",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dacb8e82cd6dde79db116d520c495215c1c2beb89af0e273e9fb95093891ebf6"
+}

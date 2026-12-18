@@ -1,0 +1,73 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT task.id AS \"id!\", task.group_id AS \"group_id!\",\n       task.parent_task_id IS NOT NULL AS \"is_subtask!\",\n       task.archived_at IS NOT NULL AS \"is_archived!\",\n       task.sprint_id,\n       coalesce(sprint.status = 'completed', false) AS \"in_completed_sprint!\"\nFROM tasks.tasks task\nLEFT JOIN tasks.sprints sprint ON sprint.id = task.sprint_id\nWHERE task.id = ANY($1)\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "group_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "is_subtask!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "is_archived!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "sprint_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "sprint_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "in_completed_sprint!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      true,
+      null
+    ]
+  },
+  "hash": "e4b8a19de8a26c2d048325f771125451a222ff3826d4d8c100622339c190755f"
+}

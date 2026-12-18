@@ -1,0 +1,101 @@
+// Lava Up live updates. This file is the source of truth for the RPC surface;
+// REST remains the source of truth for stored resources and all writes.
+syntax = "proto3";
+
+package lavaup.live.v1;
+
+import "lavaup/live/v1/live_events.proto";
+import "lavaup/live/v1/live_doc.proto";
+import "lavaup/live/v1/live_field.proto";
+
+// One typed server stream for live events and unary client calls for Week 23
+// co-editing. REST remains the source of truth for stored resources.
+service LiveService {
+  // Watches live events after an optional notification cursor. A cursor is
+  // the `id` of the last notification the client saw. Still-stored
+  // notifications after it are replayed before the live stream starts.
+  //
+  // Errors: invalid_argument (bad cursor), unauthenticated (no or expired
+  // session), permission_denied (Origin or session rejected),
+  // resource_exhausted (too many streams), unavailable (internal failure).
+  rpc Watch(WatchRequest) returns (stream WatchResponse);
+
+  // Opens a page subscription for one editor connection. Readers may sync,
+  // but updates are refused when the page is archived or no longer visible.
+  rpc DocSubscribe(DocSubscribeRequest) returns (DocSubscribeResponse);
+
+  // Sends the client's state vector and receives the updates it is missing.
+  rpc DocSync(DocSyncRequest) returns (DocSyncResponse);
+
+  // Stores one validated CRDT update and fans it out on Watch.
+  rpc DocUpdate(DocUpdateRequest) returns (DocUpdateResponse);
+
+  // Reports ephemeral cursor, selection and collaborator identity.
+  rpc DocAwareness(DocAwarenessRequest) returns (DocAwarenessResponse);
+
+  // Closes one editor connection's page subscription.
+  rpc DocUnsubscribe(DocUnsubscribeRequest) returns (DocUnsubscribeResponse);
+
+  // Forces a version of the currently merged Markdown body.
+  rpc DocSaveVersion(DocSaveVersionRequest) returns (DocSaveVersionResponse);
+
+  // Week 23l: ephemeral task view presence (cursors/focus), never stored.
+  rpc ReportTaskViewPresence(TaskViewPresenceRequest) returns (TaskViewPresenceResponse);
+
+  // Week 23l: ephemeral task field presence, never stored.
+  rpc ReportTaskFieldPresence(TaskFieldPresenceRequest) returns (TaskFieldPresenceResponse);
+
+  // Week 23l: versioned task field update with conflict rule.
+  rpc UpdateTaskFieldValue(UpdateTaskFieldValueRequest) returns (UpdateTaskFieldValueResponse);
+}
+
+// Requests a live stream, optionally resuming after a notification cursor.
+message WatchRequest {
+  // Opaque notification id from a previous WatchResponse or REST list.
+  string cursor = 1;
+}
+
+// One event delivered on Watch, with the cursor to use on reconnect.
+message WatchResponse {
+  // The typed live event and its metadata.
+  EventEnvelope event = 1;
+  // The notification id to send as the cursor on reconnect.
+  string cursor = 2;
+}
+
+// Every event is versioned by the schema. `occurred_at` is RFC 3339 UTC.
+message EventEnvelope {
+  // Stable UUIDv7 id of this event.
+  string id = 1;
+  // When the event occurred, RFC 3339 in UTC.
+  string occurred_at = 2;
+  // The one and only event payload.
+  oneof payload {
+    // A stored notification was created for the watching user.
+    NotificationEvent notification = 3;
+    // A task changed; the client should re-fetch what it displays.
+    TaskChangedEvent task_changed = 4;
+    // A sprint changed; the client should re-fetch what it displays.
+    SprintChangedEvent sprint_changed = 5;
+    // The client lagged and must re-fetch all live views.
+    ResyncEvent resync = 6;
+    // A periodic keep-alive; no client action is needed.
+    HeartbeatEvent heartbeat = 7;
+    // Week 23: a page update. Reserved in v1 so both surfaces share one envelope.
+    DocChangedEvent doc_changed = 8;
+    // Week 23: ephemeral awareness, never stored.
+    AwarenessEvent awareness = 9;
+    // Week 23: the user's page subscription ended.
+    DocSubscriptionEndedEvent doc_subscription_ended = 10;
+    // Week 23l: ephemeral task view presence, never stored.
+    TaskViewPresenceEvent task_view_presence = 11;
+    // Week 23l: ephemeral task field presence, never stored.
+    TaskFieldPresenceEvent task_field_presence = 12;
+    // Week 23l: versioned task field value changed.
+    TaskFieldValueChangedEvent task_field_value_changed = 13;
+    // A chat message changed in a channel the user belongs to.
+    ChatMessageEvent chat_message = 14;
+    // Someone is typing in a chat channel; ephemeral.
+    ChatTypingEvent chat_typing = 15;
+  }
+}

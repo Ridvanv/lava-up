@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO workspaces.group_tags (group_id, workspace_id, tag_id, added_by) VALUES ($1, $2, $3, $4)\nON CONFLICT (group_id, tag_id) DO NOTHING\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "47f1a3aaa96e0aa38afd314e35d9dc945154f1fed42ae89f3bc5cf4aecaf2a9d"
+}

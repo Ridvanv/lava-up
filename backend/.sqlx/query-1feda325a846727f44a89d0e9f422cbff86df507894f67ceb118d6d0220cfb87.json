@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Makes the list the default of the projects in `$2`, taking them off any other list.\nINSERT INTO workspaces.prep_list_projects (group_id, prep_list_id)\nSELECT group_id, $1 FROM unnest($2::uuid[]) AS group_id\nON CONFLICT (group_id) DO UPDATE SET prep_list_id = EXCLUDED.prep_list_id\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1feda325a846727f44a89d0e9f422cbff86df507894f67ceb118d6d0220cfb87"
+}

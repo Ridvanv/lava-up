@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT account.id AS user_id, account.email, account.display_name,\n       account.role AS \"role: Role\",\n       member.workspace_role AS \"workspace_role: crate::access::model::WorkspaceRole\",\n       account.status AS \"status: UserStatus\",\n       member.added_at\nFROM workspaces.workspace_members member\nJOIN auth.users account ON account.id = member.user_id\nWHERE member.workspace_id = $1\n  AND ($2::uuid IS NULL OR member.user_id > $2)\nORDER BY member.user_id\nLIMIT $3\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "role: Role",
+        "type_info": {
+          "Custom": {
+            "name": "auth.user_role",
+            "kind": {
+              "Enum": [
+                "admin",
+                "project_manager",
+                "product_owner",
+                "developer"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "role"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "workspace_role: crate::access::model::WorkspaceRole",
+        "type_info": {
+          "Custom": {
+            "name": "workspaces.workspace_role",
+            "kind": {
+              "Enum": [
+                "view",
+                "edit",
+                "manage"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspace_members",
+            "name": "workspace_role"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "status: UserStatus",
+        "type_info": {
+          "Custom": {
+            "name": "auth.user_status",
+            "kind": {
+              "Enum": [
+                "invited",
+                "active",
+                "deactivated"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "added_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspace_members",
+            "name": "added_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3c55364944ad9ce5a39339f3a9872f81223edaee179c062671b4e5ac9dd70c87"
+}

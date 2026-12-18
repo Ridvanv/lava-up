@@ -1,0 +1,60 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH scoped AS (\n    SELECT task_id FROM tasks.scope_tasks($1::text, $2, $3, $4, $5, $6, $7)\n),\nopen_tasks AS (\n    SELECT task.id, coalesce(task.story_points, 0) AS points\n    FROM scoped\n    JOIN tasks.tasks task ON task.id = scoped.task_id\n    JOIN workspaces.statuses status ON status.id = task.status_id\n    WHERE status.category::text IN ('not_started', 'active')\n),\nassigned AS (\n    SELECT assignee.user_id, account.display_name,\n           count(*)::bigint AS \"open_tasks!\",\n           coalesce(sum(open_tasks.points), 0)::bigint AS \"open_points!\"\n    FROM open_tasks\n    JOIN tasks.task_assignees assignee ON assignee.task_id = open_tasks.id\n    JOIN auth.users account ON account.id = assignee.user_id\n    GROUP BY assignee.user_id, account.display_name\n),\nunassigned AS (\n    SELECT NULL::uuid AS user_id, 'Unassigned'::text AS display_name,\n           count(*)::bigint AS \"open_tasks!\",\n           coalesce(sum(open_tasks.points), 0)::bigint AS \"open_points!\"\n    FROM open_tasks\n    WHERE NOT EXISTS (\n        SELECT 1 FROM tasks.task_assignees assignee\n        WHERE assignee.task_id = open_tasks.id)\n),\ncombined AS (SELECT * FROM assigned UNION ALL SELECT * FROM unassigned)\nSELECT user_id, display_name AS \"display_name!\", \"open_tasks!\", \"open_points!\"\nFROM combined\nWHERE \"open_tasks!\" > 0\nORDER BY lower(display_name), user_id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "display_name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "open_tasks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "open_points!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "tasks.task_kind",
+            "kind": {
+              "Enum": [
+                "task",
+                "milestone"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "34e58c0c2e4d82f4441217041a6821e244e00eca888e45877b1bca587e5010e4"
+}

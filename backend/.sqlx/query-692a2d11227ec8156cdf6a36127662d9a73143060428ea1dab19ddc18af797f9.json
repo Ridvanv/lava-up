@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integrations.ai_runs\nSET status = 'failed', error = left($2, 500), finished_at = now()\nWHERE id = $1 AND status = 'running'\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "692a2d11227ec8156cdf6a36127662d9a73143060428ea1dab19ddc18af797f9"
+}

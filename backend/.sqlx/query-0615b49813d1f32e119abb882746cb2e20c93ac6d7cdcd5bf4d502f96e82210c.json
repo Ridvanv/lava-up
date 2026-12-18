@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT planning_group_id FROM workspaces.workspaces WHERE id = $1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "planning_group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspaces",
+            "name": "planning_group_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "0615b49813d1f32e119abb882746cb2e20c93ac6d7cdcd5bf4d502f96e82210c"
+}

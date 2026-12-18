@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integrations.ai_runs\nSET status = 'succeeded', doc_id = $2, announced = $3, finished_at = now()\nWHERE id = $1 AND status = 'running'\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "503a7b5dbcfbacdb3546be69eb63818ad4e38839e07c9e99c31b4f91afd6da65"
+}

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT chain_depth FROM tasks.task_activity WHERE task_id = $1 ORDER BY id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "chain_depth",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_activity",
+            "name": "chain_depth"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "7bbbf0b57cebb0aa11331e3f5c0f82cc094619d370948d3418ad23004282b62b"
+}

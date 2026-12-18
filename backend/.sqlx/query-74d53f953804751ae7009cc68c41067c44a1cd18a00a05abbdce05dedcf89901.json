@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integrations.ai_settings (singleton, provider, model, api_key_ciphertext, api_key_hint, updated_by)\nVALUES (true, $1, $2, $3, $4, $5)\nON CONFLICT (singleton) DO UPDATE\nSET provider = EXCLUDED.provider,\n    model = EXCLUDED.model,\n    api_key_ciphertext = EXCLUDED.api_key_ciphertext,\n    api_key_hint = EXCLUDED.api_key_hint,\n    updated_by = EXCLUDED.updated_by,\n    updated_at = now()\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Bytea",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "74d53f953804751ae7009cc68c41067c44a1cd18a00a05abbdce05dedcf89901"
+}

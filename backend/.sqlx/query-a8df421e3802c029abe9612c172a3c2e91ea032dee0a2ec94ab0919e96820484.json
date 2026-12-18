@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Drops the list as default of every project not in `$2`.\nDELETE FROM workspaces.prep_list_projects\nWHERE prep_list_id = $1 AND NOT (group_id = ANY($2))\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a8df421e3802c029abe9612c172a3c2e91ea032dee0a2ec94ab0919e96820484"
+}

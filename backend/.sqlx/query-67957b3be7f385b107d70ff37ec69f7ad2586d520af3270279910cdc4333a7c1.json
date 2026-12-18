@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH locked AS (SELECT id FROM workspaces.workspaces WHERE id = $1 FOR UPDATE)\nSELECT coalesce(sum(file.size_bytes), 0)::bigint AS \"used!\"\nFROM locked LEFT JOIN tasks.attachments file ON file.workspace_id = locked.id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "used!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "67957b3be7f385b107d70ff37ec69f7ad2586d520af3270279910cdc4333a7c1"
+}

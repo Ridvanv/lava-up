@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM docs.doc_page_block_snapshots WHERE page_id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4b85afda464f3f532b3e1a75fa5ec26ff1c4d14aa223f7904af1ca9a373489e8"
+}

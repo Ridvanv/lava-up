@@ -1,0 +1,6 @@
+version: v2
+plugins:
+  - local: protoc-gen-connect-rust
+    out: src/gen
+    opt:
+      - extern_path=.=crate::gen

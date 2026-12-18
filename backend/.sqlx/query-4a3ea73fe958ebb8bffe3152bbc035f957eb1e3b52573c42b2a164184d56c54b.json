@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.custom_fields SET visibility = $2\nWHERE id = $1 AND archived_at IS NULL\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "tasks.field_visibility",
+            "kind": {
+              "Enum": [
+                "all",
+                "manager"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4a3ea73fe958ebb8bffe3152bbc035f957eb1e3b52573c42b2a164184d56c54b"
+}

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(max(position), 0) + 1 AS \"position!\" FROM docs.doc_pages\nWHERE doc_id = $1 AND parent_page_id IS NOT DISTINCT FROM $2\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "position!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "9395592ac97f4ca057bcafc53ac550893229ec9b7ebc4380f7d78ff4398f9d04"
+}

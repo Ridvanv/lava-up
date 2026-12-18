@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE docs.doc_pages\nSET archived_at = CASE WHEN $2 THEN coalesce(archived_at, clock_timestamp()) END,\n    updated_at = clock_timestamp()\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "687f5cf821f3af3814650d86c84c872f641653f3083fea9350c3b54c29c49641"
+}

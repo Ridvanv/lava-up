@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT repo_owner, repo_name\nFROM integrations.github_space_repos\nWHERE workspace_id = $1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "repo_owner",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integrations.github_space_repos",
+            "name": "repo_owner"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "repo_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integrations.github_space_repos",
+            "name": "repo_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "efca5299dce8688d846b3a3a4d29ed8a1fa101e15bbf655f9a4b65c416db3488"
+}

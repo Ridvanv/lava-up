@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO tasks.task_checklists (task_id, name, position, created_by)\nVALUES ($1, $2,\n        (SELECT coalesce(max(position), 0) + 1 FROM tasks.task_checklists WHERE task_id = $1),\n        $3)\nRETURNING id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_checklists",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "4181d3be4f5545f03350fc00251f9d0897ff2b3c35f42ddc2ee8d24679cca9f3"
+}

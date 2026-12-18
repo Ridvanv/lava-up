@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(max(position), 0) + $3 AS \"position!\" FROM tasks.tasks\nWHERE group_id = $1 AND parent_task_id IS NOT DISTINCT FROM $2\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "position!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "3a4744bd2df6a8d4a50015db25c06a7db13f4728f70746fae49022db208001de"
+}

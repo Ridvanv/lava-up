@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO ops.instance_profile (singleton, name, color, updated_by)\nVALUES (true, $1, $2, $3)\nON CONFLICT (singleton) DO UPDATE\nSET name = EXCLUDED.name, color = EXCLUDED.color, updated_by = EXCLUDED.updated_by, updated_at = now()\nRETURNING name, color, updated_at\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ops.instance_profile",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "color",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ops.instance_profile",
+            "name": "color"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "ops.instance_profile",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "79641b428a56527bc47dce5a8b692e4410e298ccc7baeeebf3d6612a7ee4ad18"
+}

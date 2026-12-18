@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM tasks.comment_mentions WHERE comment_id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fdff7fc48cd7a9cd3b053d2cb0930d245cf01aa2919c48106fae4a9abae85f76"
+}

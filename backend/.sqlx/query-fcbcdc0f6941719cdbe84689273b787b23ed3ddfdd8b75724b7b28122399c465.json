@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT field.id FROM tasks.custom_fields field\nJOIN workspaces.groups work_group ON work_group.id = field.group_id\nWHERE work_group.workspace_id = $1 AND field.archived_at IS NULL\n  AND ($2::boolean OR field.visibility <> 'manager'::tasks.field_visibility)\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.custom_fields",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "fcbcdc0f6941719cdbe84689273b787b23ed3ddfdd8b75724b7b28122399c465"
+}

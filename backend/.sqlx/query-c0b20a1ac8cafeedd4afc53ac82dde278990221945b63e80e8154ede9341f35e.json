@@ -1,0 +1,177 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO workspaces.statuses (group_id, name, color, category, position, created_by, requires_note)\nVALUES ($1, $2, $3, $4,\n        (SELECT coalesce(max(position), 0) + 1 FROM workspaces.statuses WHERE group_id = $1), $5, $6)\nRETURNING id, group_id, name, color, category AS \"category: StatusCategory\", position,\n          is_default, requires_note, created_at, updated_at, archived_at\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "color",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "color"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "category: StatusCategory",
+        "type_info": {
+          "Custom": {
+            "name": "workspaces.status_category",
+            "kind": {
+              "Enum": [
+                "not_started",
+                "active",
+                "completed",
+                "cancelled"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "position",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "is_default",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "is_default"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "requires_note",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "requires_note"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "archived_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "archived_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        {
+          "Custom": {
+            "name": "workspaces.status_category",
+            "kind": {
+              "Enum": [
+                "not_started",
+                "active",
+                "completed",
+                "cancelled"
+              ]
+            }
+          }
+        },
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "c0b20a1ac8cafeedd4afc53ac82dde278990221945b63e80e8154ede9341f35e"
+}

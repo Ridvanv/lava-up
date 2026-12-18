@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE auth.login_challenges\nSET attempts = attempts + 1,\n    used_at = CASE WHEN attempts + 1 >= $2 THEN now() ELSE used_at END\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3c789c99bf2e225593a62393edbf8d09d24750ef5ca953a9e54119e98e817f97"
+}

@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH spaces AS (\n    SELECT space.id, space.name FROM workspaces.workspaces space\n    WHERE space.archived_at IS NULL AND ($2 OR EXISTS (\n        SELECT 1 FROM workspaces.workspace_members member\n        WHERE member.workspace_id = space.id AND member.user_id = $1))\n), lists AS (\n    SELECT work_group.id, work_group.name, work_group.key, work_group.workspace_id, spaces.name AS space_name\n    FROM workspaces.groups work_group JOIN spaces ON spaces.id = work_group.workspace_id\n    WHERE work_group.archived_at IS NULL AND ($2 OR EXISTS (\n        SELECT 1 FROM workspaces.group_members member\n        WHERE member.group_id = work_group.id AND member.user_id = $1))\n), found AS (\n    (SELECT 'user' AS kind, account.id::text AS ref, account.display_name AS label,\n            account.email AS detail, NULL::uuid AS workspace_id, 0 AS rank\n     FROM auth.users account\n     WHERE account.status = 'active' AND account.display_name ILIKE $3\n     ORDER BY lower(account.display_name) LIMIT $4)\n    UNION ALL\n    (SELECT 'task', task.id::text, lists.key || '-' || task.number || ' ' || task.title,\n            lists.space_name || ' / ' || lists.name, task.workspace_id, 1\n     FROM tasks.tasks task JOIN lists ON lists.id = task.group_id\n     WHERE task.archived_at IS NULL\n       AND (task.title ILIKE $3 OR (lists.key || '-' || task.number) ILIKE $3)\n     ORDER BY task.updated_at DESC LIMIT $4)\n    UNION ALL\n    (SELECT 'sprint', sprint.id::text, sprint.name, lists.space_name || ' / ' || lists.name,\n            lists.workspace_id, 2\n     FROM tasks.sprints sprint JOIN lists ON lists.id = sprint.group_id\n     WHERE sprint.name ILIKE $3\n     ORDER BY sprint.start_date DESC LIMIT $4)\n    UNION ALL\n    (SELECT 'doc', doc.id::text, doc.name, spaces.name, doc.workspace_id, 3\n     FROM docs.docs doc JOIN spaces ON spaces.id = doc.workspace_id\n     WHERE doc.archived_at IS NULL AND doc.name ILIKE $3\n       AND (doc.group_id IS NULL OR EXISTS (SELECT 1 FROM lists WHERE lists.id = doc.group_id))\n     ORDER BY doc.updated_at DESC LIMIT $4)\n    UNION ALL\n    (SELECT 'list', lists.id::text, lists.name, lists.space_name, lists.workspace_id, 4\n     FROM lists WHERE lists.name ILIKE $3 OR lists.key ILIKE $3\n     ORDER BY lower(lists.name) LIMIT $4)\n    UNION ALL\n    (SELECT 'github', COALESCE(link.ref_url, 'https://github.com/' || link.repo_owner || '/' || link.repo_name),\n            link.ref_name, link.repo_owner || '/' || link.repo_name || ' · ' || link.ref_type,\n            link.workspace_id, 5\n     FROM integrations.task_github_links link\n     JOIN tasks.tasks task ON task.id = link.task_id\n     JOIN lists ON lists.id = task.group_id\n     WHERE link.ref_name ILIKE $3 OR link.repo_name ILIKE $3\n     ORDER BY link.created_at DESC LIMIT $4)\n)\nSELECT kind AS \"kind!\", ref AS \"reference!\", label AS \"label!\", detail, workspace_id\nFROM found ORDER BY rank, label\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "reference!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "label!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "detail",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "33a6ffcdc82cd89e51832149effc160c8816f2f5c6852293f28bab663eac6c60"
+}

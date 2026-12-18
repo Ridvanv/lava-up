@@ -1,0 +1,11 @@
+/backend/target
+.env
+.DS_Store
+/backups
+node_modules/
+/packages/*/dist
+*.tsbuildinfo
+/web/.svelte-kit
+/web/build
+/desktop/dist
+/packages/sdk/.seed-build

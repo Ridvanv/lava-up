@@ -1,0 +1,151 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, group_id, name, kind AS \"kind: FieldKind\",\n       visibility AS \"visibility: crate::access::model::FieldVisibility\",\n       position, created_at, updated_at, archived_at\nFROM tasks.custom_fields WHERE id = $1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.custom_fields",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.custom_fields",
+            "name": "group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.custom_fields",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "kind: FieldKind",
+        "type_info": {
+          "Custom": {
+            "name": "tasks.custom_field_kind",
+            "kind": {
+              "Enum": [
+                "text",
+                "number",
+                "date",
+                "checkbox",
+                "url",
+                "email",
+                "dropdown",
+                "labels",
+                "user"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "tasks.custom_fields",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "visibility: crate::access::model::FieldVisibility",
+        "type_info": {
+          "Custom": {
+            "name": "tasks.field_visibility",
+            "kind": {
+              "Enum": [
+                "all",
+                "manager"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "tasks.custom_fields",
+            "name": "visibility"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "position",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.custom_fields",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.custom_fields",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.custom_fields",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "archived_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.custom_fields",
+            "name": "archived_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "c1098616aa7c83104fe8d05a5fdcad34d3de3bc92b53fe84da64e44a2dfe683b"
+}

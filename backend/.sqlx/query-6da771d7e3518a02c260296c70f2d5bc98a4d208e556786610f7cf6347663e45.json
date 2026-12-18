@@ -1,0 +1,60 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH scoped AS (\n    SELECT task_id, estimate_minutes FROM tasks.scope_tasks(\n        $1::text, $2, $3, $4, $5, $6, $7)\n),\ntotals AS (\n    SELECT count(*)::bigint AS \"total_tasks!\",\n           count(*) FILTER (WHERE NOT EXISTS (\n               SELECT 1 FROM tasks.task_assignees assignee\n               WHERE assignee.task_id = scoped.task_id))::bigint AS \"unassigned_tasks!\",\n           coalesce(sum(scoped.estimate_minutes), 0)::bigint AS \"estimate_minutes!\"\n    FROM scoped\n),\nspent AS (\n    SELECT coalesce(sum(floor(EXTRACT(EPOCH FROM\n               (entry.ended_at - entry.started_at)))), 0)::bigint AS \"spent_seconds!\"\n    FROM tasks.time_entries entry JOIN scoped ON scoped.task_id = entry.task_id\n    WHERE entry.ended_at IS NOT NULL\n)\nSELECT totals.\"total_tasks!\", totals.\"unassigned_tasks!\",\n       totals.\"estimate_minutes!\", spent.\"spent_seconds!\"\nFROM totals CROSS JOIN spent\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "total_tasks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "unassigned_tasks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "estimate_minutes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "spent_seconds!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "tasks.task_kind",
+            "kind": {
+              "Enum": [
+                "task",
+                "milestone"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "6da771d7e3518a02c260296c70f2d5bc98a4d208e556786610f7cf6347663e45"
+}

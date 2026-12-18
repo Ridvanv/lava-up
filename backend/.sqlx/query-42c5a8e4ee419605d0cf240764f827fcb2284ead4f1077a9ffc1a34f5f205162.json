@@ -1,0 +1,120 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT session.id AS session_id, session.family_id, session.user_id,\n       session.client AS \"client: ClientKind\",\n       session.csrf_token_hash, session.family_expires_at,\n       (session.replaced_by IS NOT NULL) AS \"replaced!\",\n       (session.replaced_by IS NOT NULL\n        AND session.revoked_at > now() - make_interval(secs => $2)) AS \"replaced_recently!\",\n       (session.revoked_at IS NULL\n        AND session.refresh_expires_at > now()\n        AND session.family_expires_at > now()\n        AND account.status = 'active') AS \"usable!\"\nFROM auth.sessions session\nJOIN auth.users account ON account.id = session.user_id\nWHERE session.refresh_token_hash = $1\nFOR UPDATE OF session\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "session_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "family_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "family_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "client: ClientKind",
+        "type_info": {
+          "Custom": {
+            "name": "auth.session_client",
+            "kind": {
+              "Enum": [
+                "web",
+                "native"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "client"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "csrf_token_hash",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "csrf_token_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "family_expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "family_expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "replaced!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "replaced_recently!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "usable!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "42c5a8e4ee419605d0cf240764f827fcb2284ead4f1077a9ffc1a34f5f205162"
+}

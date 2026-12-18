@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT GREATEST(\n    COALESCE((SELECT MAX(sequence) FROM docs.doc_page_updates WHERE page_id = $1), 0),\n    COALESCE((SELECT MAX(up_to_sequence) FROM docs.doc_page_snapshots WHERE page_id = $1), 0)\n) + 1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "?column?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "ee513054adeeab7e19031219a196ad8deed28422f799108c13b529af47ad2cb8"
+}

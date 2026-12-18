@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE workspaces.statuses SET name = 'Renamed in SQL' WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "129cab49a2b3715857796c1f253b26d4b5ca44822616c0a743e2f092f98b1bae"
+}

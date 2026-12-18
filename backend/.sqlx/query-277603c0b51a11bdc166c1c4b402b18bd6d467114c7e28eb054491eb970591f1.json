@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO tasks.comment_mentions (comment_id, user_id)\nSELECT $1, account.id FROM auth.users account\nWHERE account.id = ANY($3)\n  AND (EXISTS (SELECT 1 FROM workspaces.group_members member\n               WHERE member.group_id = $2 AND member.user_id = account.id)\n       OR (account.role = 'admin' AND account.status = 'active'))\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "277603c0b51a11bdc166c1c4b402b18bd6d467114c7e28eb054491eb970591f1"
+}

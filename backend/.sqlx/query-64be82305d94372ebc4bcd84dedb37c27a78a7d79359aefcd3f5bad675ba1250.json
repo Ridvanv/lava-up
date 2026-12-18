@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT workspace_role AS \"workspace_role: WorkspaceRole\"\nFROM workspaces.workspace_members\nWHERE workspace_id = $1 AND user_id = $2\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "workspace_role: WorkspaceRole",
+        "type_info": {
+          "Custom": {
+            "name": "workspaces.workspace_role",
+            "kind": {
+              "Enum": [
+                "view",
+                "edit",
+                "manage"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspace_members",
+            "name": "workspace_role"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "64be82305d94372ebc4bcd84dedb37c27a78a7d79359aefcd3f5bad675ba1250"
+}

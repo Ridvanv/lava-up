@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.tasks SET parent_task_id = $2, position = $3 WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1ea8a3d54d99ad96974272fcc6b59f97e0a3b44104505c99fcfea56de8f22de3"
+}

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.time_entries SET started_at = $2, ended_at = $3, note = $4,\n                        updated_at = clock_timestamp()\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "72c05b93b7fd9e60567a5dedf4bb00c59e49ec7b3bc625c130c369ddcca186aa"
+}

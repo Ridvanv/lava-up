@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO auth.user_tokens (user_id, purpose, token_hash, expires_at)\nVALUES ($1, $2, $3, now() + $4)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "auth.user_token_purpose",
+            "kind": {
+              "Enum": [
+                "activation",
+                "password_reset"
+              ]
+            }
+          }
+        },
+        "Bytea",
+        "Interval"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7064bbbbf888dc54945a8e73800d864db60e11222fe90c7e5fe9352c24c6255b"
+}

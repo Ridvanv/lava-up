@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM ops.jobs\nWHERE id IN (SELECT id FROM ops.jobs\n             WHERE status <> 'queued' AND finished_at < $1\n             ORDER BY finished_at\n             LIMIT $2)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4903c7d39bf64e68a66a905cda5d1fac535265db53bc1c29fb16e3100d6e9147"
+}

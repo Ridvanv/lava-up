@@ -1,0 +1,180 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT channel.id, channel.kind AS \"kind!: ChannelKind\", channel.workspace_id,\n       space.name AS \"workspace_name?\", channel.name, channel.topic, channel.is_private,\n       channel.created_by, channel.created_at,\n       mine.user_id IS NOT NULL AS \"joined!\",\n       latest.created_at AS \"last_message_at?\",\n       COALESCE(unread.total, 0) AS \"unread_count!\",\n       other.id AS \"direct_user_id?\", other.display_name AS \"direct_user_name?\"\nFROM chat.channels channel\nLEFT JOIN workspaces.workspaces space ON space.id = channel.workspace_id\nLEFT JOIN chat.channel_members mine ON mine.channel_id = channel.id AND mine.user_id = $1\nLEFT JOIN LATERAL (\n    SELECT max(message.created_at) AS created_at FROM chat.messages message\n    WHERE message.channel_id = channel.id AND message.deleted_at IS NULL\n) latest ON true\nLEFT JOIN LATERAL (\n    SELECT count(*) AS total FROM chat.messages message\n    WHERE mine.user_id IS NOT NULL AND message.channel_id = channel.id\n      AND message.deleted_at IS NULL AND message.created_at > mine.last_read_at\n      AND message.author_id IS DISTINCT FROM $1\n) unread ON true\nLEFT JOIN LATERAL (\n    SELECT account.id, account.display_name FROM chat.channel_members member\n    JOIN auth.users account ON account.id = member.user_id\n    WHERE channel.kind = 'direct' AND member.channel_id = channel.id AND member.user_id <> $1\n    LIMIT 1\n) other ON true\nWHERE channel.archived_at IS NULL\n  AND CASE WHEN channel.kind = 'direct' OR channel.is_private THEN mine.user_id IS NOT NULL\n           WHEN channel.workspace_id IS NULL THEN true\n           ELSE space.archived_at IS NULL AND ($2 OR EXISTS (\n                SELECT 1 FROM workspaces.workspace_members member\n                WHERE member.workspace_id = channel.workspace_id AND member.user_id = $1))\n      END\nORDER BY channel.kind, lower(COALESCE(channel.name, other.display_name)), channel.id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "chat.channels",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind!: ChannelKind",
+        "type_info": {
+          "Custom": {
+            "name": "chat.channel_kind",
+            "kind": {
+              "Enum": [
+                "channel",
+                "direct"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "chat.channels",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "chat.channels",
+            "name": "workspace_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "workspace_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspaces",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "chat.channels",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "topic",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "chat.channels",
+            "name": "topic"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "is_private",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "chat.channels",
+            "name": "is_private"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "chat.channels",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "chat.channels",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "joined!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "last_message_at?",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "unread_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "direct_user_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "direct_user_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "display_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      null,
+      null,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "d46667bb1fedf8dcd3f1cac92704ea83d3bc9dfd838b7fd51f6159a05ae820a2"
+}

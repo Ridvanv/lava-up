@@ -1,0 +1,63 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO tasks.tasks (group_id, workspace_id, number, parent_task_id, title, description,\n                   kind, status_id, priority, start_date, due_date, position, created_by,\n                   story_points)\nVALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Uuid",
+        "Text",
+        "Text",
+        {
+          "Custom": {
+            "name": "tasks.task_kind",
+            "kind": {
+              "Enum": [
+                "task",
+                "milestone"
+              ]
+            }
+          }
+        },
+        "Uuid",
+        {
+          "Custom": {
+            "name": "tasks.task_priority",
+            "kind": {
+              "Enum": [
+                "urgent",
+                "high",
+                "normal",
+                "low"
+              ]
+            }
+          }
+        },
+        "Date",
+        "Date",
+        "Int8",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "157b6bd99ea4ea028aa60f66337037daa059fd36e6fa6865a3529ff26b92bba8"
+}

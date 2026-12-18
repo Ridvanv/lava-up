@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE automations.automations SET checkpoint = $2\nWHERE id = $1 AND (\n    checkpoint IS NULL\n    OR (SELECT occurred_at FROM tasks.task_activity WHERE id = checkpoint)\n       < (SELECT occurred_at FROM tasks.task_activity WHERE id = $2)\n)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "752fbd99d28ba198174cbee1c464508a16e3425edaaf80f1531f07eedfa36e5b"
+}

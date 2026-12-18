@@ -1,0 +1,101 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT time_off.id, time_off.user_id, time_off.start_date, time_off.end_date,\n       time_off.kind AS \"kind!: TimeOffKind\", time_off.note\nFROM workspaces.time_off time_off\nJOIN auth.users account ON account.id = time_off.user_id AND account.status = 'active'\nWHERE time_off.start_date <= $2 AND time_off.end_date >= $1\nORDER BY time_off.start_date, time_off.id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.time_off",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.time_off",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "start_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "workspaces.time_off",
+            "name": "start_date"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "end_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "workspaces.time_off",
+            "name": "end_date"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "kind!: TimeOffKind",
+        "type_info": {
+          "Custom": {
+            "name": "workspaces.time_off_kind",
+            "kind": {
+              "Enum": [
+                "vacation",
+                "sick",
+                "holiday",
+                "other"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "workspaces.time_off",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.time_off",
+            "name": "note"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "9c63aca358aa9096921b9ff31ba83851f32bfaaca5660824baa569b0ff9348e2"
+}

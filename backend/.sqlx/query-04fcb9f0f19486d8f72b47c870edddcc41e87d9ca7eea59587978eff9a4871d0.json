@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO tasks.task_counters (group_id, last_number) VALUES ($1, 1)\nON CONFLICT (group_id) DO UPDATE SET last_number = task_counters.last_number + 1\nRETURNING last_number\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "last_number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_counters",
+            "name": "last_number"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "04fcb9f0f19486d8f72b47c870edddcc41e87d9ca7eea59587978eff9a4871d0"
+}

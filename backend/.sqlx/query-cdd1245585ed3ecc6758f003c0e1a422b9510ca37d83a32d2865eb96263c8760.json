@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM tasks.task_field_values WHERE task_id = $1 AND field_id = $2\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cdd1245585ed3ecc6758f003c0e1a422b9510ca37d83a32d2865eb96263c8760"
+}

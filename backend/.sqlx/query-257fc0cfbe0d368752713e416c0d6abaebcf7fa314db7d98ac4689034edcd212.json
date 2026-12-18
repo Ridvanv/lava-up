@@ -1,0 +1,66 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH generated AS (\n    SELECT generate_series(date_trunc($2::text, $3::date::timestamp),\n                           date_trunc($2::text, $4::date::timestamp),\n                           CASE $2::text\n                               WHEN 'day' THEN interval '1 day'\n                               WHEN 'week' THEN interval '1 week'\n                               ELSE interval '1 month'\n                           END)::date AS start\n),\nscoped AS (\n    SELECT task.id, task.position, task.story_points,\n           date_trunc($2::text, task.due_date::timestamp)::date AS bucket_start\n    FROM tasks.tasks task\n    WHERE task.group_id = $1\n      AND task.archived_at IS NULL\n      AND ($5 OR task.parent_task_id IS NULL)\n      AND task.due_date BETWEEN $3 AND $4\n      AND ($6::uuid IS NULL OR task.sprint_id = $6)\n      AND ($7::uuid IS NULL OR task.epic_id = $7)\n      AND ($8::uuid IS NULL OR EXISTS (\n          SELECT 1 FROM tasks.task_assignees assignee\n          WHERE assignee.task_id = task.id AND assignee.user_id = $8))\n      AND ($9::uuid IS NULL OR EXISTS (\n          SELECT 1 FROM tasks.task_tags applied\n          WHERE applied.task_id = task.id AND applied.tag_id = $9))\n      AND ($10::tasks.task_kind IS NULL OR task.kind = $10)\n),\ncounts AS (\n    SELECT bucket_start,\n           count(*)::bigint AS task_count,\n           coalesce(sum(story_points), 0)::bigint AS points\n    FROM scoped\n    GROUP BY bucket_start\n),\npage AS (\n    SELECT scoped.id, scoped.bucket_start,\n           row_number() OVER (PARTITION BY scoped.bucket_start\n                              ORDER BY scoped.position, scoped.id) AS rank\n    FROM scoped\n    WHERE $11::bigint IS NULL\n       OR (scoped.position, scoped.id) > ($11, $12::uuid)\n)\nSELECT generated.start AS \"start!\",\n       coalesce(max(counts.task_count), 0)::bigint AS \"task_count!\",\n       coalesce(max(counts.points), 0)::bigint AS \"points!\",\n       coalesce(jsonb_agg(page.id ORDER BY page.rank)\n                FILTER (WHERE page.id IS NOT NULL), '[]'::jsonb)\n           AS \"task_ids!: Json<Vec<Uuid>>\"\nFROM generated\nLEFT JOIN counts ON counts.bucket_start = generated.start\nLEFT JOIN page ON page.bucket_start = generated.start AND page.rank <= $13\nGROUP BY generated.start\nORDER BY generated.start\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "start!",
+        "type_info": "Date",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "task_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "points!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "task_ids!: Json<Vec<Uuid>>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Date",
+        "Date",
+        "Bool",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "tasks.task_kind",
+            "kind": {
+              "Enum": [
+                "task",
+                "milestone"
+              ]
+            }
+          }
+        },
+        "Int8",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "257fc0cfbe0d368752713e416c0d6abaebcf7fa314db7d98ac4689034edcd212"
+}

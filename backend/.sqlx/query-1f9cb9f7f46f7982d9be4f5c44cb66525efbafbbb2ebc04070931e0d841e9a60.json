@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.tasks SET series_id = $2, occurrence_no = $3 WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1f9cb9f7f46f7982d9be4f5c44cb66525efbafbbb2ebc04070931e0d841e9a60"
+}

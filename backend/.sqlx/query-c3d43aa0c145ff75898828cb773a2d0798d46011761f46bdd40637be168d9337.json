@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE docs.doc_pages\nSET title = $2, body = $3, plain_text = $4, version = version + 1, updated_by = $5,\n    updated_at = clock_timestamp()\nWHERE id = $1\nRETURNING version\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c3d43aa0c145ff75898828cb773a2d0798d46011761f46bdd40637be168d9337"
+}

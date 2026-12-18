@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO tasks.custom_fields (group_id, name, kind, position, created_by)\nVALUES ($1, $2, $3,\n        (SELECT coalesce(max(position), 0) + 1 FROM tasks.custom_fields WHERE group_id = $1),\n        $4)\nRETURNING id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.custom_fields",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        {
+          "Custom": {
+            "name": "tasks.custom_field_kind",
+            "kind": {
+              "Enum": [
+                "text",
+                "number",
+                "date",
+                "checkbox",
+                "url",
+                "email",
+                "dropdown",
+                "labels",
+                "user"
+              ]
+            }
+          }
+        },
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "25b3b8a2df6dd5723f32ce8349c7a30709cc5bb44cf79a161879145fbf030c92"
+}

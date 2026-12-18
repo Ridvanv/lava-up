@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO workspaces.workspace_feature_gates (workspace_id, feature, enabled)\nVALUES ($1, $2, $3)\nON CONFLICT (workspace_id, feature) DO UPDATE SET enabled = EXCLUDED.enabled\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "workspaces.workspace_feature",
+            "kind": {
+              "Enum": [
+                "docs",
+                "dashboards",
+                "automations",
+                "reporting",
+                "sharing",
+                "coediting"
+              ]
+            }
+          }
+        },
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "02a96db55697cf5d616d86d40d5f715629bfe506a973a792aeb21f676fc97f1e"
+}

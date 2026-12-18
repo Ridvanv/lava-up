@@ -1,0 +1,128 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Open tasks assigned to a person that the viewer can see, the soonest due first.\nSELECT task.id, work_group.key || '-' || task.number AS \"key!\", task.title,\n       task.workspace_id, space.name AS space_name, work_group.name AS list_name,\n       status.name AS status_name, status.color AS status_color,\n       status.category::text AS \"status_category!\", task.due_date\nFROM tasks.task_assignees assignee\nJOIN tasks.tasks task ON task.id = assignee.task_id AND task.archived_at IS NULL\nJOIN workspaces.statuses status ON status.id = task.status_id\nJOIN workspaces.groups work_group ON work_group.id = task.group_id AND work_group.archived_at IS NULL\nJOIN workspaces.workspaces space ON space.id = task.workspace_id AND space.archived_at IS NULL\nWHERE assignee.user_id = $1\n  AND status.category IN ('not_started', 'active')\n  AND ($2 OR EXISTS (SELECT 1 FROM workspaces.group_members member\n                     WHERE member.group_id = task.group_id AND member.user_id = $3))\nORDER BY task.due_date NULLS LAST, task.id DESC\nLIMIT 100\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "workspace_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "space_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspaces",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "list_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.groups",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "status_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "status_color",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "color"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "status_category!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "due_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "due_date"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      true
+    ]
+  },
+  "hash": "3ea3593b14899fd0db58a4c8d883625d0359071d7314e2260aceee3dd61ce1c9"
+}

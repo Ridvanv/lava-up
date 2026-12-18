@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH wanted AS (\n    SELECT id, rank FROM unnest($2::uuid[]) WITH ORDINALITY AS requested (id, rank)\n),\nranked AS (\n    SELECT status.id,\n           row_number() OVER (\n               ORDER BY wanted.rank IS NULL, wanted.rank, status.position, status.id\n           ) AS new_position\n    FROM workspaces.statuses status\n    LEFT JOIN wanted ON wanted.id = status.id\n    WHERE status.group_id = $1\n)\nUPDATE workspaces.statuses\nSET position = ranked.new_position::integer\nFROM ranked\nWHERE statuses.id = ranked.id AND statuses.position <> ranked.new_position\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8aa0df74fdb34ccf75502833dc0d115e5b869153bb1cd33fae1edadafba79f85"
+}

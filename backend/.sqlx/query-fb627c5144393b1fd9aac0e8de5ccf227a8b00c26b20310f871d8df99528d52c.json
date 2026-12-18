@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integrations.github_settings (\n    singleton, token_ciphertext, token_hint, webhook_secret_ciphertext, webhook_secret_hint,\n    default_owner, default_repo, updated_by\n)\nVALUES (true, $1, $2, $3, $4, $5, $6, $7)\nON CONFLICT (singleton) DO UPDATE\nSET token_ciphertext = EXCLUDED.token_ciphertext,\n    token_hint = EXCLUDED.token_hint,\n    webhook_secret_ciphertext = EXCLUDED.webhook_secret_ciphertext,\n    webhook_secret_hint = EXCLUDED.webhook_secret_hint,\n    default_owner = EXCLUDED.default_owner,\n    default_repo = EXCLUDED.default_repo,\n    updated_by = EXCLUDED.updated_by,\n    updated_at = now()\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Text",
+        "Bytea",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fb627c5144393b1fd9aac0e8de5ccf227a8b00c26b20310f871d8df99528d52c"
+}

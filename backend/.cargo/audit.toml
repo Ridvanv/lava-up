@@ -1,0 +1,9 @@
+# cargo audit configuration (Week 24).
+[advisories]
+ignore = [
+    # libsqlite3-sys (C SQLite CVE) is in Cargo.lock only because sqlx lists
+    # its optional SQLite driver there. The feature is off: the crate is never
+    # compiled or linked (`cargo tree -i libsqlite3-sys -e all` prints nothing).
+    # Remove this entry when sqlx stops locking it.
+    "RUSTSEC-2026-0459",
+]

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.tasks SET sprint_id = $2 WHERE id = ANY($1) AND parent_task_id IS NULL\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dea1563f59c9e738e8b879567444bdd51b78c839275224e9db57263c5375996f"
+}

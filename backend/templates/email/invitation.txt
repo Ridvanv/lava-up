@@ -1,0 +1,8 @@
+{% extends "email/layout.txt" %}
+{% block content %}An administrator created a Lava Up account for you.
+Set your password to activate it:
+
+{{ email.link }}
+
+This link expires in {{ email.valid_hours }} hours and can only be used once.
+If you were not expecting this, you can ignore this email.{% endblock %}

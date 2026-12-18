@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH map AS (SELECT * FROM unnest($1::uuid[], $2::uuid[], $3::int[], $11::int[])\n              AS m(old_id, new_id, number, level))\nINSERT INTO tasks.tasks (id, group_id, workspace_id, number, parent_task_id, sprint_id, epic_id,\n                   title, description, status_id, priority, story_points, start_date,\n                   due_date, position, created_by, series_id, occurrence_no)\nSELECT map.new_id, $4, $5, map.number,\n       (SELECT parent_map.new_id FROM map parent_map WHERE parent_map.old_id = origin.parent_task_id),\n       CASE WHEN origin.parent_task_id IS NULL AND sprint.status IN ('planned', 'active')\n            THEN origin.sprint_id END,\n       CASE WHEN epic.archived_at IS NULL THEN origin.epic_id END,\n       origin.title, origin.description, $6, origin.priority, origin.story_points,\n       origin.start_date + $7::int, origin.due_date + $7::int,\n       CASE WHEN origin.parent_task_id IS NULL THEN $8::bigint ELSE origin.position END,\n       origin.created_by,\n       CASE WHEN origin.parent_task_id IS NULL THEN $9::uuid END,\n       CASE WHEN origin.parent_task_id IS NULL THEN $10::int END\nFROM map\nJOIN tasks.tasks origin ON origin.id = map.old_id\nLEFT JOIN tasks.sprints sprint ON sprint.id = origin.sprint_id\nLEFT JOIN tasks.epics epic ON epic.id = origin.epic_id\nWHERE map.level = $12\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "UuidArray",
+        "Int4Array",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Int8",
+        "Uuid",
+        "Int4",
+        "Int4Array",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5f9021dbb2712f4eb4cf2afb903923a088d81fa7a1f462cb4e5bee23caefe65c"
+}

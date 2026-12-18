@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH map AS (SELECT * FROM unnest($1::uuid[], $2::uuid[]) AS m(old_id, new_id))\nINSERT INTO tasks.task_tags (task_id, workspace_id, tag_id, added_by)\nSELECT map.new_id, $3, tag.tag_id, tag.added_by\nFROM tasks.task_tags tag JOIN map ON map.old_id = tag.task_id\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "UuidArray",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e2f02d509f79b2bf6f9c78c92d79f747228921280521e77509e1594b37959108"
+}

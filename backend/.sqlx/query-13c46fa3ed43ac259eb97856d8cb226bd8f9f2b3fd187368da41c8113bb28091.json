@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE workspaces.workspace_members SET workspace_role = $3\nWHERE workspace_id = $1 AND user_id = $2\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "workspaces.workspace_role",
+            "kind": {
+              "Enum": [
+                "view",
+                "edit",
+                "manage"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "13c46fa3ed43ac259eb97856d8cb226bd8f9f2b3fd187368da41c8113bb28091"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ops.jobs SET status = 'succeeded', finished_at = clock_timestamp(),\n                locked_until = NULL, last_error = NULL\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3847832b4d8324751c2dceb78c3fda75c4092841402ec7cb07495ebd08a67509"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.sprints SET status = 'active', started_at = now()\nWHERE id = $1 AND status = 'planned'\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "13042b574050d2e2f66fc90317681ccd58be671d50f412eb794ed6b84bd8c070"
+}

@@ -1,0 +1,412 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT task.id, task.workspace_id, task.group_id,\n       work_group.key || '-' || task.number AS \"key!\",\n       task.number, task.parent_task_id, task.depth, task.sprint_id, task.epic_id, task.title,\n       task.description, task.kind AS \"kind: TaskKind\",\n       task.status_id,\n       jsonb_build_object('id', status.id, 'name', status.name, 'color', status.color,\n                          'category', status.category) AS \"status!: Json<StatusLabel>\",\n       task.priority AS \"priority: TaskPriority\", task.story_points, task.start_date,\n       task.due_date,\n       task.position,\n       (SELECT count(*) FROM tasks.tasks subtask WHERE subtask.parent_task_id = task.id\n          AND subtask.archived_at IS NULL) AS \"subtask_count!\",\n       tasks.subtask_points(task.id) AS \"subtask_points!\",\n       (SELECT count(*) FILTER (WHERE item.done) FROM tasks.task_checklist_items item\n        WHERE item.task_id = task.id) AS \"checklist_done!\",\n       (SELECT count(*) FROM tasks.task_checklist_items item\n        WHERE item.task_id = task.id) AS \"checklist_total!\",\n       (SELECT count(*) FROM tasks.attachments file\n        WHERE file.task_id = task.id) AS \"attachment_count!\",\n       tasks.task_assignee_labels(task.id) AS \"assignees!: Json<Vec<AssigneeLabel>>\",\n       tasks.task_tag_labels(task.id) AS \"tags!: Json<Vec<TagLabel>>\",\n       tasks.task_field_value_labels(task.id, $31) AS \"fields!: Json<Vec<TaskFieldValue>>\",\n       task.created_by, task.created_at, task.updated_at, task.archived_at\nFROM tasks.tasks task\nJOIN workspaces.groups work_group ON work_group.id = task.group_id\nJOIN workspaces.workspaces workspace ON workspace.id = work_group.workspace_id\nJOIN workspaces.statuses status ON status.id = task.status_id\nCROSS JOIN LATERAL (SELECT CASE $1::text\n    WHEN 'position' THEN task.position\n    WHEN 'due_date' THEN coalesce((task.due_date - DATE '1970-01-01')::bigint,\n                                  9223372036854775807)\n    WHEN 'start_date' THEN coalesce((task.start_date - DATE '1970-01-01')::bigint,\n                                    9223372036854775807)\n    WHEN 'priority' THEN CASE task.priority WHEN 'urgent' THEN 1 WHEN 'high' THEN 2\n                         WHEN 'normal' THEN 3 WHEN 'low' THEN 4 ELSE 5 END\n    WHEN 'field' THEN coalesce((SELECT stored.sort_key FROM tasks.task_field_values stored\n                                JOIN tasks.custom_fields sort_field ON sort_field.id = stored.field_id\n                                WHERE stored.task_id = task.id\n                                  AND stored.field_id = $21\n                                  AND ($31 OR sort_field.visibility <> 'manager'::tasks.field_visibility)),\n                               9223372036854775807)\n    ELSE 0 END AS value) sort_key\nWHERE (\n    $2::uuid IS NULL\n    OR task.group_id = $2\n    OR EXISTS (SELECT 1 FROM tasks.task_group_links link WHERE link.task_id = task.id AND link.group_id = $2)\n  )\n  AND ($4 OR (\n       workspace.archived_at IS NULL AND work_group.archived_at IS NULL\n       AND EXISTS (SELECT 1 FROM workspaces.group_members member\n                   WHERE member.group_id = task.group_id AND member.user_id = $3)\n       AND ($2::uuid IS NULL OR task.group_id = $2 OR EXISTS (\n           SELECT 1 FROM workspaces.group_members target WHERE target.group_id = $2 AND target.user_id = $3\n       ))\n  ))\n  AND (task.archived_at IS NOT NULL) = $5\n  AND ($6::uuid IS NULL OR task.status_id = $6)\n  AND ($7::uuid IS NULL OR EXISTS (SELECT 1 FROM tasks.task_assignees assignee\n       WHERE assignee.task_id = task.id AND assignee.user_id = $7))\n  AND ($8::tasks.task_kind IS NULL OR task.kind = $8)\n  AND ($9::tasks.task_priority IS NULL OR task.priority = $9)\n  AND ($10::uuid IS NULL OR EXISTS (SELECT 1 FROM tasks.task_tags applied\n       WHERE applied.task_id = task.id AND applied.tag_id = $10))\n  AND ($11::date IS NULL OR task.start_date >= $11)\n  AND ($12::date IS NULL OR task.start_date <= $12)\n  AND ($13::date IS NULL OR task.due_date >= $13)\n  AND ($14::date IS NULL OR task.due_date <= $14)\n  AND ($15::uuid IS NULL OR task.parent_task_id = $15)\n  AND (NOT $16 OR task.parent_task_id IS NULL)\n  AND ($20::uuid IS NULL OR task.id IN (\n       WITH RECURSIVE subtree AS (\n           SELECT descendant.id FROM tasks.tasks descendant\n           WHERE descendant.parent_task_id = $20\n           UNION ALL\n           SELECT child.id FROM tasks.tasks child\n           JOIN subtree ON child.parent_task_id = subtree.id\n       )\n       SELECT id FROM subtree))\n  AND ($22::uuid IS NULL\n       OR EXISTS (SELECT 1 FROM tasks.task_field_values stored\n                  JOIN tasks.custom_fields filter_field ON filter_field.id = stored.field_id\n                  WHERE stored.task_id = task.id AND stored.field_id = $22\n                    AND ($23::text IS NULL OR stored.match_key = $23)\n                    AND $24::uuid IS NULL\n                    AND ($31 OR filter_field.visibility <> 'manager'::tasks.field_visibility))\n       OR EXISTS (SELECT 1 FROM tasks.task_field_labels chosen\n                  JOIN tasks.custom_fields filter_field ON filter_field.id = chosen.field_id\n                  WHERE chosen.task_id = task.id AND chosen.field_id = $22\n                    AND ($24::uuid IS NULL OR chosen.option_id = $24)\n                    AND $23::text IS NULL\n                    AND ($31 OR filter_field.visibility <> 'manager'::tasks.field_visibility)))\n  AND ($25::uuid IS NULL OR task.sprint_id = $25)\n  AND (NOT $26 OR task.sprint_id IS NULL)\n  AND ($27::uuid IS NULL OR task.epic_id = $27)\n  AND ($28::text IS NULL OR strpos(lower(task.title), $28) > 0\n       OR strpos(lower(work_group.key || '-' || task.number), $28) > 0)\n  AND ($29::date IS NULL\n       OR (coalesce(task.start_date, task.due_date) <= $30::date\n           AND coalesce(task.due_date, task.start_date) >= $29))\n  AND ($17::bigint IS NULL OR (sort_key.value, task.id) > ($17, $18::uuid))\nORDER BY sort_key.value, task.id\nLIMIT $19\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "workspace_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "number"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "parent_task_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "parent_task_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "depth",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "depth"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "sprint_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "sprint_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "epic_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "epic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "kind: TaskKind",
+        "type_info": {
+          "Custom": {
+            "name": "tasks.task_kind",
+            "kind": {
+              "Enum": [
+                "task",
+                "milestone"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "status_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "status_id"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "status!: Json<StatusLabel>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "priority: TaskPriority",
+        "type_info": {
+          "Custom": {
+            "name": "tasks.task_priority",
+            "kind": {
+              "Enum": [
+                "urgent",
+                "high",
+                "normal",
+                "low"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "priority"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "story_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "story_points"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "start_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "start_date"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "due_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "due_date"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "position",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "subtask_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 20,
+        "name": "subtask_points!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 21,
+        "name": "checklist_done!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 22,
+        "name": "checklist_total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 23,
+        "name": "attachment_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 24,
+        "name": "assignees!: Json<Vec<AssigneeLabel>>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 25,
+        "name": "tags!: Json<Vec<TagLabel>>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 26,
+        "name": "fields!: Json<Vec<TaskFieldValue>>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 27,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "archived_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "archived_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "Bool",
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "tasks.task_kind",
+            "kind": {
+              "Enum": [
+                "task",
+                "milestone"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "tasks.task_priority",
+            "kind": {
+              "Enum": [
+                "urgent",
+                "high",
+                "normal",
+                "low"
+              ]
+            }
+          }
+        },
+        "Uuid",
+        "Date",
+        "Date",
+        "Date",
+        "Date",
+        "Uuid",
+        "Bool",
+        "Int8",
+        "Uuid",
+        "Int8",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "Uuid",
+        "Text",
+        "Date",
+        "Date",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      null,
+      true,
+      true,
+      true,
+      true,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "418e78631c5231b10b2f1e19315b78338a1cf5f13b8065b9725829295de64e9d"
+}

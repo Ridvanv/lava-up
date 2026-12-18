@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE subtree AS (\n    SELECT id, epic_id AS from_id FROM tasks.tasks WHERE id = $1\n    UNION ALL\n    SELECT child.id, subtree.from_id\n    FROM tasks.tasks child JOIN subtree ON child.parent_task_id = subtree.id\n),\nrecorded AS (\n    INSERT INTO tasks.task_activity\n        (task_id, kind, actor_id, automation_id, chain_depth, details)\n    SELECT subtree.id, 'epic_changed', $3, $4, $5,\n           jsonb_build_object('from', subtree.from_id, 'to', $2::uuid)\n           || CASE WHEN subtree.id = $1 THEN '{}'::jsonb\n                   ELSE jsonb_build_object('with_parent', $1::uuid) END\n    FROM subtree\n)\nUPDATE tasks.tasks SET epic_id = $2 WHERE id = $1 AND parent_task_id IS NULL\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "39997deb01cbeb99f900a5db9e9097489103a8bd2b32cfec926b211e24ca4511"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.task_field_values stored SET sort_key = choice.position\nFROM tasks.custom_field_options choice\nWHERE stored.field_id = $1 AND choice.id = stored.option_id\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bf8f425f3f1297e82fdac8c1d71dbb30d34d584cf3d3fe9ab43bd00c4a18c68b"
+}

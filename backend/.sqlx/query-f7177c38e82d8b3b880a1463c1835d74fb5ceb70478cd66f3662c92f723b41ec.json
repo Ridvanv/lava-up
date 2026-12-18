@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM tasks.sprint_point_locks\nWHERE sprint_id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f7177c38e82d8b3b880a1463c1835d74fb5ceb70478cd66f3662c92f723b41ec"
+}

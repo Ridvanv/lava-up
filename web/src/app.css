@@ -1,0 +1,232 @@
+/*
+ * Tailwind v4 entry and the Lava Up design tokens. Dark only in v1.
+ */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn-svelte/tailwind.css';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/jetbrains-mono';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+	--font-sans: 'Plus Jakarta Sans Variable', sans-serif;
+	--font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+	/* Surfaces (darkest to lightest) */
+	--color-app: #111116;
+	--color-side: #14141b;
+	--color-panel: #17171f;
+	--color-side2: #191922;
+	--color-card2: #20202a;
+	--color-hover: #292936;
+	--color-line2: #252530;
+	--color-line: #30303d;
+
+	/* Text */
+	--color-ink: #f4f2f8;
+	--color-ink2: #a5a2b1;
+	--color-ink3: #777484;
+
+	/* Brand and accents ("lava" is the violet primary, as in the prototype) */
+	--color-lava: #7655f6;
+	--color-lava2: #9a7bff;
+	--color-rail: #1c1040;
+	--color-rail-active: #4a2fb0;
+
+	/* Semantic */
+	--color-ok: #39c98a;
+	--color-warn: #f5a64a;
+	--color-bad: #f16d79;
+	--color-info: #5795f5;
+
+	--animate-slide-in: slide-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+	--animate-fade-up: fade-up 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* shadcn variable mapping (dark is the only theme in the prototype) */
+:root,
+.dark {
+	--background: #111116;
+	--foreground: #f4f2f8;
+	--card: #20202a;
+	--card-foreground: #f4f2f8;
+	--popover: #1d1d27;
+	--popover-foreground: #f4f2f8;
+	--primary: #7655f6;
+	--primary-foreground: #ffffff;
+	--secondary: #292936;
+	--secondary-foreground: #f4f2f8;
+	--muted: #20202a;
+	--muted-foreground: #a5a2b1;
+	--accent: #292936;
+	--accent-foreground: #f4f2f8;
+	--destructive: #f16d79;
+	--border: #30303d;
+	--input: #30303d;
+	--ring: #7655f6;
+	--chart-1: #7655f6;
+	--chart-2: #39c98a;
+	--chart-3: #f5a64a;
+	--chart-4: #5795f5;
+	--chart-5: #f16d79;
+	--radius: 0.5rem;
+	--sidebar: #14141b;
+	--sidebar-foreground: #f4f2f8;
+	--sidebar-primary: #7655f6;
+	--sidebar-primary-foreground: #ffffff;
+	--sidebar-accent: #292936;
+	--sidebar-accent-foreground: #f4f2f8;
+	--sidebar-border: #30303d;
+	--sidebar-ring: #7655f6;
+	color-scheme: dark;
+}
+
+@theme inline {
+	--color-sidebar-ring: var(--sidebar-ring);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar: var(--sidebar);
+	--color-chart-5: var(--chart-5);
+	--color-chart-4: var(--chart-4);
+	--color-chart-3: var(--chart-3);
+	--color-chart-2: var(--chart-2);
+	--color-chart-1: var(--chart-1);
+	--color-ring: var(--ring);
+	--color-input: var(--input);
+	--color-border: var(--border);
+	--color-destructive: var(--destructive);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-accent: var(--accent);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-muted: var(--muted);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-secondary: var(--secondary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-primary: var(--primary);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-popover: var(--popover);
+	--color-card-foreground: var(--card-foreground);
+	--color-card: var(--card);
+	--color-foreground: var(--foreground);
+	--color-background: var(--background);
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) * 1.4);
+	--radius-2xl: calc(var(--radius) * 1.8);
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+		scrollbar-width: thin;
+		scrollbar-color: #30303d transparent;
+	}
+	*::-webkit-scrollbar {
+		width: 8px;
+		height: 8px;
+	}
+	*::-webkit-scrollbar-thumb {
+		background: #30303d;
+		border-radius: 8px;
+	}
+	html {
+		@apply font-sans;
+	}
+	body {
+		@apply bg-background text-foreground antialiased;
+		font-size: 13px;
+		line-height: 1.4;
+	}
+}
+
+/* A cell pinned to the left while a wide table scrolls sideways. It fills the row's height and
+   paints the panel plus the row's tint (--row-tint, set on hover or selection) so nothing shows through. */
+@utility sticky-cell {
+	position: sticky;
+	z-index: 2;
+	align-self: stretch;
+	background:
+		linear-gradient(var(--row-tint, transparent), var(--row-tint, transparent)), var(--color-panel);
+}
+
+/* Hover controls floating over the end of a cell: fades in from transparent to the row's own colour. */
+@utility row-fade-end {
+	background:
+		linear-gradient(90deg, transparent, var(--row-tint, transparent) 1.25rem),
+		linear-gradient(90deg, transparent, var(--color-panel) 1.25rem);
+}
+
+/* Sets --row-tint for sticky cells to match the row's own hover/selected background. */
+@utility row-tint {
+	&:hover {
+		--row-tint: color-mix(in oklab, var(--color-hover) 40%, transparent);
+	}
+	&[data-selected='true'],
+	&[data-highlighted='true'] {
+		--row-tint: color-mix(in oklab, var(--color-lava) 10%, transparent);
+	}
+}
+
+@utility tnum {
+	font-variant-numeric: tabular-nums;
+}
+
+@keyframes slide-in {
+	from {
+		transform: translateX(40px);
+		opacity: 0;
+	}
+	to {
+		transform: translateX(0);
+		opacity: 1;
+	}
+}
+@keyframes fade-up {
+	from {
+		transform: translateY(6px);
+		opacity: 0;
+	}
+	to {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+
+/* Live co-editing: another person's caret and name label in the doc editor (their colour). */
+.collaboration-carets__caret {
+	position: relative;
+	margin-inline: -1px;
+	border-inline: 1px solid;
+	word-break: normal;
+	pointer-events: none;
+}
+.collaboration-carets__label {
+	position: absolute;
+	top: -1.45em;
+	left: -1px;
+	padding: 1px 6px;
+	border-radius: 4px 4px 4px 0;
+	color: #fff;
+	font-size: 11px;
+	font-style: normal;
+	font-weight: 600;
+	line-height: 1.35;
+	white-space: nowrap;
+	user-select: none;
+	box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 1ms !important;
+		transition-duration: 1ms !important;
+	}
+}

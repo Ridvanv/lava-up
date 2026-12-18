@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM docs.doc_pages page\nWHERE page.id = $1 AND docs.doc_is_visible(page.doc_id, $2, $3)) AS \"found!\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "found!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "608a9fa28ee855ca9bab8df86af0797445b9e88f24fa4aae5c09675e840e79ad"
+}

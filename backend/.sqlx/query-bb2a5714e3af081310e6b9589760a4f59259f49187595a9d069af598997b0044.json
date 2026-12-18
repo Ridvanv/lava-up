@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT body, plain_text,\n                      (SELECT COUNT(*) FROM docs.doc_page_revisions rev\n                       WHERE rev.page_id = page.id) AS \"revisions!\"\n               FROM docs.doc_pages page WHERE page.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "body",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "body"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "plain_text",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "plain_text"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "revisions!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "bb2a5714e3af081310e6b9589760a4f59259f49187595a9d069af598997b0044"
+}

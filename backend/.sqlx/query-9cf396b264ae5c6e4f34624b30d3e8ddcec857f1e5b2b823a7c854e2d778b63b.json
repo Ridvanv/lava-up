@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- The teams on a list, by name.\nSELECT team.id\nFROM workspaces.group_teams link\nJOIN workspaces.teams team ON team.id = link.team_id\nWHERE link.group_id = $1\nORDER BY lower(team.name), team.id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.teams",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9cf396b264ae5c6e4f34624b30d3e8ddcec857f1e5b2b823a7c854e2d778b63b"
+}

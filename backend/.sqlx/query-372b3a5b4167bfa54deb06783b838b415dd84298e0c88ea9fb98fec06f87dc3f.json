@@ -1,0 +1,361 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT task.id, task.workspace_id, task.group_id,\n       work_group.key || '-' || task.number AS \"key!\",\n       task.number, task.parent_task_id, task.depth, task.sprint_id, task.epic_id, task.title,\n       task.description, task.kind AS \"kind: TaskKind\",\n       task.status_id,\n       jsonb_build_object('id', status.id, 'name', status.name, 'color', status.color,\n                          'category', status.category) AS \"status!: Json<StatusLabel>\",\n       task.priority AS \"priority: TaskPriority\", task.story_points, task.start_date,\n       task.due_date,\n       task.position,\n       (SELECT count(*) FROM tasks.tasks subtask WHERE subtask.parent_task_id = task.id\n          AND subtask.archived_at IS NULL) AS \"subtask_count!\",\n       tasks.subtask_points(task.id) AS \"subtask_points!\",\n       (SELECT count(*) FILTER (WHERE item.done) FROM tasks.task_checklist_items item\n        WHERE item.task_id = task.id) AS \"checklist_done!\",\n       (SELECT count(*) FROM tasks.task_checklist_items item\n        WHERE item.task_id = task.id) AS \"checklist_total!\",\n       (SELECT count(*) FROM tasks.attachments file\n        WHERE file.task_id = task.id) AS \"attachment_count!\",\n       tasks.task_assignee_labels(task.id) AS \"assignees!: Json<Vec<AssigneeLabel>>\",\n       tasks.task_tag_labels(task.id) AS \"tags!: Json<Vec<TagLabel>>\",\n       tasks.task_field_value_labels(task.id, $2) AS \"fields!: Json<Vec<TaskFieldValue>>\",\n       task.created_by, task.created_at, task.updated_at, task.archived_at\nFROM tasks.tasks task\nJOIN workspaces.groups work_group ON work_group.id = task.group_id\nJOIN workspaces.statuses status ON status.id = task.status_id\nWHERE task.id = ANY($1)\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "workspace_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "number"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "parent_task_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "parent_task_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "depth",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "depth"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "sprint_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "sprint_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "epic_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "epic_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "kind: TaskKind",
+        "type_info": {
+          "Custom": {
+            "name": "tasks.task_kind",
+            "kind": {
+              "Enum": [
+                "task",
+                "milestone"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "status_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "status_id"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "status!: Json<StatusLabel>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "priority: TaskPriority",
+        "type_info": {
+          "Custom": {
+            "name": "tasks.task_priority",
+            "kind": {
+              "Enum": [
+                "urgent",
+                "high",
+                "normal",
+                "low"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "priority"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "story_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "story_points"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "start_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "start_date"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "due_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "due_date"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "position",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "subtask_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 20,
+        "name": "subtask_points!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 21,
+        "name": "checklist_done!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 22,
+        "name": "checklist_total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 23,
+        "name": "attachment_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 24,
+        "name": "assignees!: Json<Vec<AssigneeLabel>>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 25,
+        "name": "tags!: Json<Vec<TagLabel>>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 26,
+        "name": "fields!: Json<Vec<TaskFieldValue>>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 27,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "archived_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "archived_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      null,
+      true,
+      true,
+      true,
+      true,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "372b3a5b4167bfa54deb06783b838b415dd84298e0c88ea9fb98fec06f87dc3f"
+}

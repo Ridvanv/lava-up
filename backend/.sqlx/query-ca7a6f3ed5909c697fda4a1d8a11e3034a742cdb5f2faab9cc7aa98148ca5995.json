@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT task.id FROM tasks.tasks task\nJOIN workspaces.statuses status ON status.id = task.status_id\nWHERE task.sprint_id = $1\n  AND task.parent_task_id IS NULL\n  AND task.archived_at IS NULL\n  AND status.category IN ('not_started', 'active')\nORDER BY task.id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ca7a6f3ed5909c697fda4a1d8a11e3034a742cdb5f2faab9cc7aa98148ca5995"
+}

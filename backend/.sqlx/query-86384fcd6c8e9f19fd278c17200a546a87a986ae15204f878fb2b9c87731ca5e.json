@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integrations.github_webhook_deliveries (id, delivery_id, event, signature_ok, payload)\nVALUES ($1,$2,$3,$4,$5)\nON CONFLICT (delivery_id) DO NOTHING\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "86384fcd6c8e9f19fd278c17200a546a87a986ae15204f878fb2b9c87731ca5e"
+}

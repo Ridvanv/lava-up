@@ -1,0 +1,116 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Tasks of one list for a delivery document: in the chosen sprints and/or the backlog, in the\n-- chosen statuses (by default: done, or a status that asks for a work note, like \"Acceptance\"),\n-- with their work notes and logged time.\nSELECT work_group.key || '-' || task.number AS \"key!\",\n       task.title,\n       left(task.description, 1500) AS description,\n       task.parent_task_id IS NOT NULL AS \"is_subtask!\",\n       status.name AS status_name,\n       status.category::text AS \"status_category!\",\n       task.story_points,\n       sprint.name AS \"sprint_name?\",\n       COALESCE((\n           SELECT string_agg(account.display_name, ', ' ORDER BY account.display_name)\n           FROM tasks.task_assignees assignee\n           JOIN auth.users account ON account.id = assignee.user_id\n           WHERE assignee.task_id = task.id\n       ), '') AS \"assignees!\",\n       COALESCE((\n           SELECT (sum(extract(epoch FROM entry.ended_at - entry.started_at)) / 60)::bigint\n           FROM tasks.time_entries entry\n           WHERE entry.task_id = task.id AND entry.ended_at IS NOT NULL\n       ), 0) AS \"logged_minutes!\",\n       COALESCE((\n           SELECT jsonb_agg(jsonb_build_object(\n                      'status', note.status_name,\n                      'author', COALESCE(author.display_name, 'Former member'),\n                      'date', to_char(note.created_at, 'YYYY-MM-DD'),\n                      'note', note.body) ORDER BY note.created_at)\n           FROM tasks.work_notes note\n           LEFT JOIN auth.users author ON author.id = note.author_id\n           WHERE note.task_id = task.id\n       ), '[]'::jsonb) AS \"work_notes!\"\nFROM tasks.tasks task\nJOIN workspaces.groups work_group ON work_group.id = task.group_id\nJOIN workspaces.statuses status ON status.id = task.status_id\nLEFT JOIN tasks.sprints sprint ON sprint.id = task.sprint_id\nWHERE task.group_id = $1 AND task.archived_at IS NULL\n  AND (task.sprint_id = ANY($2::uuid[]) OR ($3::boolean AND task.sprint_id IS NULL))\n  AND CASE WHEN cardinality($4::uuid[]) = 0\n           THEN status.category = 'completed' OR status.requires_note\n           ELSE task.status_id = ANY($4::uuid[])\n      END\nORDER BY sprint.start_date NULLS LAST, task.number\nLIMIT 300\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "description",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "is_subtask!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "status_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "status_category!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "story_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "story_points"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "sprint_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "assignees!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "logged_minutes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "work_notes!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Bool",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      null,
+      null,
+      false,
+      null,
+      true,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "462f9064db589ba73db115226d12e736f3a10cb6f1b6c907d908194c25e0bf3e"
+}

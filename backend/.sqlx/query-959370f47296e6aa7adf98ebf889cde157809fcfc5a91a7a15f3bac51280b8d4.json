@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Takes a team off every list (first, so its people leave those lists while it still has them).\nDELETE FROM workspaces.group_teams WHERE team_id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "959370f47296e6aa7adf98ebf889cde157809fcfc5a91a7a15f3bac51280b8d4"
+}

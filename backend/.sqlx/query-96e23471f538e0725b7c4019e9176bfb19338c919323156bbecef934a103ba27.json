@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO workspaces.workspace_members (workspace_id, user_id, added_by)\nSELECT $1, account.id, $2 FROM auth.users account WHERE account.status <> 'deactivated'\nON CONFLICT (workspace_id, user_id) DO NOTHING\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "96e23471f538e0725b7c4019e9176bfb19338c919323156bbecef934a103ba27"
+}

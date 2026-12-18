@@ -1,0 +1,146 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id, d.user_id, d.platform AS \"platform: PushPlatform\", d.token, d.app_id,\n       d.device_name, d.created_at, d.updated_at, d.last_seen_at, d.invalidated_at\nFROM notifications.push_devices d\nJOIN notifications.user_push_preferences p ON p.user_id = d.user_id\nWHERE d.user_id = $1 AND d.invalidated_at IS NULL AND p.push_enabled = true\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "platform: PushPlatform",
+        "type_info": {
+          "Custom": {
+            "name": "notifications.push_platform",
+            "kind": {
+              "Enum": [
+                "android",
+                "ios"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "platform"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "token",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "token"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "app_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "app_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "device_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "device_name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "last_seen_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "last_seen_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "invalidated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "invalidated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "68b39de91ceeda832c63174224f6b03fc7b715201f351074eff4b465a1bca5bc"
+}

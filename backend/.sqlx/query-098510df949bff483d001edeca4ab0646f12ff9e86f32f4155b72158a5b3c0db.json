@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH map AS (SELECT * FROM unnest($1::uuid[], $2::uuid[]) AS m(old_id, new_id))\nINSERT INTO tasks.task_checklist_items (checklist_id, task_id, group_id, parent_item_id, text,\n                                  done, done_at, done_by, assignee_id, position, created_by)\nSELECT new_checklist.id, map.new_id, $3, NULL, item.text, false, NULL, NULL,\n       CASE WHEN EXISTS (SELECT 1 FROM workspaces.group_members member\n                         WHERE member.group_id = $3 AND member.user_id = item.assignee_id)\n            THEN item.assignee_id END,\n       item.position, item.created_by\nFROM tasks.task_checklist_items item\nJOIN tasks.task_checklists old_checklist ON old_checklist.id = item.checklist_id\nJOIN map ON map.old_id = item.task_id\nJOIN tasks.task_checklists new_checklist\n     ON new_checklist.task_id = map.new_id AND new_checklist.position = old_checklist.position\nWHERE item.parent_item_id IS NULL\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "UuidArray",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "098510df949bff483d001edeca4ab0646f12ff9e86f32f4155b72158a5b3c0db"
+}

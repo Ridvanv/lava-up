@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ops.backup_runs SET status=$2, finished_at=now(), object_name=$3, bytes=$4, error=$5, details=$6 WHERE id=$1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Int8",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "75e1364199637de09555e547b54954d9b9105bfdbfaa9ada5e6c10a2a705d2c2"
+}

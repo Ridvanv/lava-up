@@ -1,0 +1,213 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sprint.id, sprint.group_id, sprint.name, sprint.goal, sprint.start_date,\n       sprint.end_date, sprint.status AS \"status: SprintStatus\",\n       (SELECT jsonb_build_object('user_id', lead.id, 'display_name', lead.display_name)\n        FROM auth.users lead WHERE lead.id = sprint.lead_id) AS \"lead: Json<SprintLead>\",\n       sprint.created_by, sprint.started_at, sprint.completed_at,\n       sprint.created_at, sprint.updated_at,\n       tasks.plan_progress(sprint.id, NULL) AS \"progress!: Json<Progress>\",\n       (SELECT to_jsonb(done) - 'sprint_id' - 'completed_by'\n        FROM tasks.sprint_completions done WHERE done.sprint_id = sprint.id)\n       AS \"completion: Json<SprintCompletion>\",\n       (SELECT jsonb_build_object('locked_by', lock.locked_by,\n                                  'locked_by_name', locker.display_name,\n                                  'hidden_from', lock.hidden_from)\n        FROM tasks.sprint_point_locks lock\n        JOIN auth.users locker ON locker.id = lock.locked_by\n        WHERE lock.sprint_id = sprint.id) AS \"point_lock: Json<PointLock>\"\nFROM tasks.sprints sprint\nWHERE sprint.group_id = $1\n  AND ($2::tasks.sprint_status IS NULL OR sprint.status = $2)\n  AND ($3::uuid IS NULL OR sprint.id > $3)\nORDER BY sprint.id\nLIMIT $4\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "goal",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "goal"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "start_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "start_date"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "end_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "end_date"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "status: SprintStatus",
+        "type_info": {
+          "Custom": {
+            "name": "tasks.sprint_status",
+            "kind": {
+              "Enum": [
+                "planned",
+                "active",
+                "completed"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "lead: Json<SprintLead>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "started_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "started_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "completed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "completed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.sprints",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "progress!: Json<Progress>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "completion: Json<SprintCompletion>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 15,
+        "name": "point_lock: Json<PointLock>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "tasks.sprint_status",
+            "kind": {
+              "Enum": [
+                "planned",
+                "active",
+                "completed"
+              ]
+            }
+          }
+        },
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      null,
+      true,
+      true,
+      true,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "6819f4ee524cb0b575dd1a3082f9ff2479837ee487a484f1657231ca5230f834"
+}

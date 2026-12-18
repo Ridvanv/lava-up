@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO chat.channel_members (channel_id, user_id)\nSELECT $1, account.id FROM auth.users account WHERE account.id = $2 AND account.status = 'active'\nON CONFLICT (channel_id, user_id) DO NOTHING\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1de8ff20f7f6ee38c2974df03d3935c0bb495440b769991ea1f421a77175eea3"
+}

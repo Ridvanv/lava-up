@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE auth.sessions SET revoked_at = now() - interval '1 minute'\n         WHERE user_id = $1 AND replaced_by IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c0e118e5f5584ba6309bd5b244163a7522d06909d7714aa1dc9f1654b721c1df"
+}

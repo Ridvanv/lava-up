@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": false, "outDir": "dist", "rootDir": "src", "types": [] },
+  "include": ["src"],
+  "exclude": ["src/generated/rest/schema-checks.gen.ts"]
+}

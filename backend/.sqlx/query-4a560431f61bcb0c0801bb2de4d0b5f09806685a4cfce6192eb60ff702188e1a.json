@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT work_group.id\nFROM workspaces.groups work_group\nJOIN workspaces.workspaces workspace ON workspace.id = work_group.workspace_id\nWHERE work_group.workspace_id = $1\n  AND ($3 OR (workspace.archived_at IS NULL AND work_group.archived_at IS NULL\n       AND EXISTS (\n           SELECT 1 FROM workspaces.group_members member\n           WHERE member.group_id = work_group.id AND member.user_id = $2)))\nORDER BY work_group.id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.groups",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "4a560431f61bcb0c0801bb2de4d0b5f09806685a4cfce6192eb60ff702188e1a"
+}

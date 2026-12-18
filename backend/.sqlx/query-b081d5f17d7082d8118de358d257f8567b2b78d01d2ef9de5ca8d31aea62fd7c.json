@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE workspaces.statuses SET is_default = false WHERE group_id = $1 AND is_default\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b081d5f17d7082d8118de358d257f8567b2b78d01d2ef9de5ca8d31aea62fd7c"
+}

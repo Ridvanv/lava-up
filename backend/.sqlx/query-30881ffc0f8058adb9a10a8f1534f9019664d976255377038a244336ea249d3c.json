@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Only the fields sent change ($2/$4: whether to set description/time zone).\nUPDATE auth.users\nSET description = CASE WHEN $2 THEN $3 ELSE description END,\n    time_zone = CASE WHEN $4 THEN $5 ELSE time_zone END\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "Text",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "30881ffc0f8058adb9a10a8f1534f9019664d976255377038a244336ea249d3c"
+}

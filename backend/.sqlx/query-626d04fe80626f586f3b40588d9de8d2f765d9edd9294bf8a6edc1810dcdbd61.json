@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Changes the fields given (null keeps the stored value).\nUPDATE workspaces.prep_lists\nSET name = coalesce($2, name), steps = coalesce($3, steps)\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "626d04fe80626f586f3b40588d9de8d2f765d9edd9294bf8a6edc1810dcdbd61"
+}

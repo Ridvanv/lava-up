@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integrations.ai_runs\n    (id, kind, requested_by, workspace_id, group_id, name, scope, provider, model, task_count)\nVALUES ($1, 'delivery_document', $2, $3, $4, $5, $6, $7, $8, $9)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "26ae138420eb4431d8df12f0ff5e86dc51199681124bf9f1925cfa8caeed1131"
+}

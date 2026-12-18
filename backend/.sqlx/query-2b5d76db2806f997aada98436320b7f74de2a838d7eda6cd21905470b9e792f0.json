@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT enabled, project_id, service_account_ciphertext, client_email, updated_at\nFROM integrations.fcm_settings\nWHERE singleton\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "integrations.fcm_settings",
+            "name": "enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "project_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integrations.fcm_settings",
+            "name": "project_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "service_account_ciphertext",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "integrations.fcm_settings",
+            "name": "service_account_ciphertext"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "client_email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integrations.fcm_settings",
+            "name": "client_email"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "integrations.fcm_settings",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "2b5d76db2806f997aada98436320b7f74de2a838d7eda6cd21905470b9e792f0"
+}

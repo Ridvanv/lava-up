@@ -1,0 +1,12 @@
+{
+  // Node 26 strips types but cannot run the generated protobuf enums, so the seed and the
+  // contract smoke test are compiled first (output in .seed-build, git-ignored).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": false,
+    "outDir": ".seed-build",
+    "rootDir": "."
+  },
+  "include": ["seed", "test/contract", "src"]
+}

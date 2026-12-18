@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO tasks.task_group_links (task_id, group_id, created_by) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1e5c8dc74fa02ec8180c8860933525756e9dd8387bb7edde89d497069e2ecfbc"
+}

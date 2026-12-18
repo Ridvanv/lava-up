@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT task.id FROM tasks.tasks task\nJOIN workspaces.groups work_group ON work_group.id = task.group_id\nWHERE work_group.workspace_id = $1 AND work_group.key = $2 AND task.number = $3\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9896572ac55fb6d11321acfde6617b302eee00c5836b36266aeb2e99deafcccc"
+}

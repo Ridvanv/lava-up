@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE subtree AS (\n    SELECT id FROM tasks.tasks WHERE id = $1\n    UNION ALL\n    SELECT child.id FROM tasks.tasks child JOIN subtree ON child.parent_task_id = subtree.id\n)\nUPDATE tasks.tasks SET archived_at = now()\nWHERE id IN (SELECT id FROM subtree) AND archived_at IS NULL\nRETURNING id AS \"id!\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "22eb652bfcedd029136a0b85064d6e457c9dcfb74bb691062d180d2d9510ab76"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM integrations.github_space_repos\nWHERE workspace_id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cda53c334e029c0323721a5cb4275add46ce15627aa710de9c98bddd2348f310"
+}

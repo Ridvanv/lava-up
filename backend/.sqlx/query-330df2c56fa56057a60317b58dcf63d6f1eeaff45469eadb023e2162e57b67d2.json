@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE subtree AS (\n    SELECT id FROM tasks.tasks WHERE id = $1\n    UNION ALL\n    SELECT child.id FROM tasks.tasks child JOIN subtree ON child.parent_task_id = subtree.id\n)\nSELECT object_key FROM tasks.attachments WHERE task_id IN (SELECT id FROM subtree)\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "object_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.attachments",
+            "name": "object_key"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "330df2c56fa56057a60317b58dcf63d6f1eeaff45469eadb023e2162e57b67d2"
+}

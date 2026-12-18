@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Links a prep task to the sprint \"Plan\" created for it, moving it to the sprint's start month.\n-- No row when the task already has a sprint.\nUPDATE tasks.tasks\nSET planned_sprint_id = $2, planned_month = date_trunc('month', $3::date)::date, updated_at = now()\nWHERE id = $1 AND planned_sprint_id IS NULL\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "af306f67b95744b635140a7cd3cbf6fb72b9a1c542a7fd3df98c52cae1874b56"
+}

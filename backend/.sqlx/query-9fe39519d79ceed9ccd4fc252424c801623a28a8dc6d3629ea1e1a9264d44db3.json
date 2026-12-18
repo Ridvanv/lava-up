@@ -1,0 +1,192 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT task.id, work_group.key || '-' || task.number AS \"key!\", task.title,\n       task.workspace_id, space.name AS space_name, task.group_id, work_group.name AS list_name,\n       status.name AS status_name, status.color AS status_color,\n       status.category::text AS \"status_category!\", task.priority::text AS priority,\n       task.start_date, task.due_date, task.time_estimate_minutes, task.story_points,\n       ARRAY(SELECT assignee.user_id FROM tasks.task_assignees assignee\n             WHERE assignee.task_id = task.id ORDER BY assignee.user_id) AS \"assignee_ids!\"\nFROM tasks.tasks task\nJOIN workspaces.groups work_group ON work_group.id = task.group_id AND work_group.archived_at IS NULL\nJOIN workspaces.workspaces space ON space.id = task.workspace_id AND space.archived_at IS NULL\nJOIN workspaces.statuses status ON status.id = task.status_id\nWHERE task.archived_at IS NULL\n  AND EXISTS (SELECT 1 FROM tasks.task_assignees assignee WHERE assignee.task_id = task.id)\n  AND (($3 AND task.start_date IS NULL AND task.due_date IS NULL\n        AND status.category IN ('not_started', 'active'))\n       OR COALESCE(task.start_date, task.due_date) <= $2 AND COALESCE(task.due_date, task.start_date) >= $1)\n  AND ($4 OR EXISTS (SELECT 1 FROM workspaces.group_members member\n                     WHERE member.group_id = task.group_id AND member.user_id = $5))\nORDER BY COALESCE(task.due_date, task.start_date) NULLS LAST, task.id\nLIMIT 2000\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "workspace_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "space_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspaces",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "list_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.groups",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "status_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "status_color",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "color"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "status_category!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "priority",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "start_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "start_date"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "due_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "due_date"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "time_estimate_minutes",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "time_estimate_minutes"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "story_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "story_points"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "assignee_ids!",
+        "type_info": "UuidArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Date",
+        "Date",
+        "Bool",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      true,
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "9fe39519d79ceed9ccd4fc252424c801623a28a8dc6d3629ea1e1a9264d44db3"
+}

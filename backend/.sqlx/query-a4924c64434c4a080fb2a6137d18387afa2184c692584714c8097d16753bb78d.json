@@ -1,0 +1,39 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE auth.user_tokens SET used_at = now()\nWHERE token_hash = $1 AND purpose = $2 AND used_at IS NULL AND expires_at > now()\nRETURNING user_id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.user_tokens",
+            "name": "user_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        {
+          "Custom": {
+            "name": "auth.user_token_purpose",
+            "kind": {
+              "Enum": [
+                "activation",
+                "password_reset"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a4924c64434c4a080fb2a6137d18387afa2184c692584714c8097d16753bb78d"
+}

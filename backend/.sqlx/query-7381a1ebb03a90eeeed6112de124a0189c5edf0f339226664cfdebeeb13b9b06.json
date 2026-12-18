@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT member.user_id, account.display_name, member.weekly_capacity_minutes, member.work_days\nFROM workspaces.workspace_members member\nJOIN auth.users account ON account.id = member.user_id\nWHERE member.workspace_id = $1 AND account.status <> 'deactivated'\nORDER BY lower(account.display_name), member.user_id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspace_members",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "weekly_capacity_minutes",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspace_members",
+            "name": "weekly_capacity_minutes"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "work_days",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspace_members",
+            "name": "work_days"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "7381a1ebb03a90eeeed6112de124a0189c5edf0f339226664cfdebeeb13b9b06"
+}

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT member.user_id FROM workspaces.group_members member\nJOIN auth.users account ON account.id = member.user_id\nWHERE member.group_id = $1 AND account.status = 'active'\nORDER BY member.user_id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.group_members",
+            "name": "user_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c05efc2379491aa98e278b91323639f265900240974698f4cda8aa35f76fe101"
+}

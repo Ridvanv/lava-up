@@ -1,0 +1,162 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Every active status of every active list in a space the viewer can see, with the list it is in.\n-- $1 space, $2 viewer, $3 sees_all.\nSELECT status.id, status.group_id, status.name, status.color,\n       status.category AS \"category: StatusCategory\", status.position,\n       status.is_default, status.requires_note, status.created_at, status.updated_at,\n       status.archived_at\nFROM workspaces.statuses status\nJOIN workspaces.groups work_group ON work_group.id = status.group_id\nWHERE work_group.workspace_id = $1\n  AND work_group.archived_at IS NULL\n  AND status.archived_at IS NULL\n  AND ($3 OR EXISTS (\n       SELECT 1 FROM workspaces.group_members member\n       WHERE member.group_id = work_group.id AND member.user_id = $2))\nORDER BY status.group_id, status.position\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "color",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "color"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "category: StatusCategory",
+        "type_info": {
+          "Custom": {
+            "name": "workspaces.status_category",
+            "kind": {
+              "Enum": [
+                "not_started",
+                "active",
+                "completed",
+                "cancelled"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "position",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "is_default",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "is_default"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "requires_note",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "requires_note"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "archived_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "archived_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "d46a4984630e35ca593e76e5d4cfacae85b69f37d7d1c179a63d095da0c6ff46"
+}

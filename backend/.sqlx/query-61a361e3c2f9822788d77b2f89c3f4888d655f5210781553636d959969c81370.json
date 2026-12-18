@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id\nFROM docs.doc_pages p\nWHERE p.workspace_id = $1\n  AND p.id = ANY($2::uuid[])\n  AND docs.doc_is_visible(p.doc_id, $3, $4)\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "61a361e3c2f9822788d77b2f89c3f4888d655f5210781553636d959969c81370"
+}

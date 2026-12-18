@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT workspaces.workspace_feature_enabled($1, $2) AS \"enabled!\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "enabled!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "workspaces.workspace_feature",
+            "kind": {
+              "Enum": [
+                "docs",
+                "dashboards",
+                "automations",
+                "reporting",
+                "sharing",
+                "coediting"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e9652bde9580bd4e4c384e9237809d73c28533c6b92c9eae095e15515f84d0a4"
+}

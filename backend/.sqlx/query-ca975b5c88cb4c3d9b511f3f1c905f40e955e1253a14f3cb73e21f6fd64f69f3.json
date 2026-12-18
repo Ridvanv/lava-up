@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.task_checklist_items\nSET text = COALESCE($2, text),\n    done = COALESCE($3, done),\n    done_at = CASE WHEN $3 IS NULL THEN done_at WHEN $3 THEN now() ELSE NULL END,\n    done_by = CASE WHEN $3 IS NULL THEN done_by WHEN $3 THEN $4 ELSE NULL END,\n    assignee_id = CASE WHEN $5 THEN $6 ELSE assignee_id END\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Uuid",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ca975b5c88cb4c3d9b511f3f1c905f40e955e1253a14f3cb73e21f6fd64f69f3"
+}

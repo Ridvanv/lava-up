@@ -1,0 +1,1 @@
+INSERT INTO workspaces.templates (id,workspace_id,kind,name,description,payload,created_by) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id,workspace_id,kind as "kind: TemplateKind",name,description,payload,created_by,created_at,updated_at,archived_at

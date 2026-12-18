@@ -1,0 +1,128 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT entry.id, entry.task_id,\n       work_group.key || '-' || task.number AS \"task_key!\", task.title AS task_title,\n       entry.user_id, account.display_name AS user_name,\n       entry.started_at, entry.ended_at, entry.note\nFROM tasks.time_entries entry\nJOIN tasks.tasks task ON task.id = entry.task_id\nJOIN workspaces.groups work_group ON work_group.id = task.group_id\nJOIN workspaces.workspaces workspace ON workspace.id = work_group.workspace_id\nJOIN auth.users account ON account.id = entry.user_id\nWHERE ($1::uuid IS NULL OR entry.id = $1)\n  AND ($2::uuid IS NULL OR entry.task_id = $2)\n  AND ($3::uuid IS NULL OR entry.user_id = $3)\n  AND ($4::date IS NULL OR (entry.started_at AT TIME ZONE workspace.time_zone)::date >= $4)\n  AND ($5::date IS NULL OR (entry.started_at AT TIME ZONE workspace.time_zone)::date <= $5)\n  AND (NOT $6::bool OR $7::bool\n       OR (workspace.archived_at IS NULL AND work_group.archived_at IS NULL\n           AND EXISTS (SELECT 1 FROM workspaces.group_members member\n                       WHERE member.group_id = work_group.id AND member.user_id = $8)))\n  AND ($9::uuid IS NULL OR entry.id > $9)\nORDER BY entry.id\nLIMIT $10\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.time_entries",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "task_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.time_entries",
+            "name": "task_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "task_key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "task_title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.time_entries",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "user_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "started_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.time_entries",
+            "name": "started_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "ended_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.time_entries",
+            "name": "ended_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.time_entries",
+            "name": "note"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date",
+        "Bool",
+        "Bool",
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "195935753bd764cbb75e7400bbd5355b0b0ca6b9c0039d6527970c42f1a1d5c4"
+}

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.sprints\nSET name = COALESCE($2, name),\n    goal = CASE WHEN $3 THEN $4 ELSE goal END,\n    start_date = COALESCE($5, start_date),\n    end_date = COALESCE($6, end_date),\n    lead_id = COALESCE($7, lead_id)\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Text",
+        "Date",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d9320c3e6f7e2f98817c6253cb80c7a46e48c31ee4b37db540a5b9cd4722bcd2"
+}

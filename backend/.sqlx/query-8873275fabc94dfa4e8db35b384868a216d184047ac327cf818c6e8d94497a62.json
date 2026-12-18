@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT account.id FROM chat.channels channel\nJOIN auth.users account ON account.status = 'active'\nWHERE channel.id = $1\n  AND CASE WHEN channel.kind = 'direct' OR channel.is_private THEN EXISTS (\n                SELECT 1 FROM chat.channel_members member\n                WHERE member.channel_id = channel.id AND member.user_id = account.id)\n           WHEN channel.workspace_id IS NULL THEN true\n           ELSE account.role = 'admin' OR EXISTS (\n                SELECT 1 FROM workspaces.workspace_members member\n                WHERE member.workspace_id = channel.workspace_id AND member.user_id = account.id)\n      END\nORDER BY account.id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "8873275fabc94dfa4e8db35b384868a216d184047ac327cf818c6e8d94497a62"
+}

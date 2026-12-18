@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\nSELECT 1 FROM tasks.epics epic\nJOIN workspaces.groups work_group ON work_group.id = epic.group_id\nWHERE epic.id = $1 AND work_group.workspace_id = $2)\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exists",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "3a9ab2d4115a732b22a16358ee831087f9402ec050a0a0c3f03c678b18110687"
+}

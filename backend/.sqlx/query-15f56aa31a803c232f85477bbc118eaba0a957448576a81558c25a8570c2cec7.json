@@ -1,0 +1,218 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, workspace_id, group_id, latest_task_id,\n       mode AS \"mode: Mode\", unit AS \"unit: Unit\",\n       every, weekdays, month_day,\n       ends_on, max_occurrences, copy_subtasks, occurrences, schedule_version, stopped_at\nFROM tasks.recurrence_series WHERE id = $1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "workspace_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "latest_task_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "latest_task_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "mode: Mode",
+        "type_info": {
+          "Custom": {
+            "name": "tasks.recurrence_mode",
+            "kind": {
+              "Enum": [
+                "on_complete",
+                "on_schedule"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "mode"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "unit: Unit",
+        "type_info": {
+          "Custom": {
+            "name": "tasks.recurrence_unit",
+            "kind": {
+              "Enum": [
+                "day",
+                "week",
+                "month",
+                "year"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "unit"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "every",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "every"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "weekdays",
+        "type_info": "Int2Array",
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "weekdays"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "month_day",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "month_day"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "ends_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "ends_on"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "max_occurrences",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "max_occurrences"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "copy_subtasks",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "copy_subtasks"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "occurrences",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "occurrences"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "schedule_version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "schedule_version"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "stopped_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "stopped_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "15f56aa31a803c232f85477bbc118eaba0a957448576a81558c25a8570c2cec7"
+}

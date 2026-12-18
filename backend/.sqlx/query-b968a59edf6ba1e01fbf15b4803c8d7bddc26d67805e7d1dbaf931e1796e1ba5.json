@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO tasks.task_watchers (task_id, group_id, user_id) VALUES ($1, $2, $3)\nON CONFLICT (task_id, user_id) DO NOTHING\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b968a59edf6ba1e01fbf15b4803c8d7bddc26d67805e7d1dbaf931e1796e1ba5"
+}

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT point_scale FROM workspaces.workspaces WHERE id = $1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "point_scale",
+        "type_info": "Int4Array",
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspaces",
+            "name": "point_scale"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c8bec55afda53e45ea2f1645fa9d5bf75818a8fc97c8664df1344e2c6988800a"
+}

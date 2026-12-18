@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH map AS (SELECT * FROM unnest($1::uuid[], $2::uuid[]) AS m(old_id, new_id))\nINSERT INTO tasks.task_checklists (task_id, name, position, created_by)\nSELECT map.new_id, checklist.name, checklist.position, checklist.created_by\nFROM tasks.task_checklists checklist JOIN map ON map.old_id = checklist.task_id\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6e6c05fa7287228cf8b83c97de38def2c5e5253cc6118a38a0ca809274fd2051"
+}

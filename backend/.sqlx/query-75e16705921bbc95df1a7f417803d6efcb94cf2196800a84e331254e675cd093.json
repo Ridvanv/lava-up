@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM automations.automation_runs WHERE id IN (\nSELECT id FROM automations.automation_runs WHERE finished_at < $1 LIMIT $2)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "75e16705921bbc95df1a7f417803d6efcb94cf2196800a84e331254e675cd093"
+}

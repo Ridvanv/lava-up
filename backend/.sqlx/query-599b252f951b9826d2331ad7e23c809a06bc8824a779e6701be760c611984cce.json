@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO auth.user_two_factor (user_id, secret_ciphertext) VALUES ($1, $2)\nON CONFLICT (user_id) DO UPDATE\n    SET secret_ciphertext = EXCLUDED.secret_ciphertext, created_at = now()\n    WHERE user_two_factor.enabled_at IS NULL\nRETURNING user_id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.user_two_factor",
+            "name": "user_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "599b252f951b9826d2331ad7e23c809a06bc8824a779e6701be760c611984cce"
+}

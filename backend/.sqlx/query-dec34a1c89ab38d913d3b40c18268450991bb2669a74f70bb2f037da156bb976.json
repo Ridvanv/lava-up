@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n    SELECT 1 FROM sharing.shares\n    WHERE id = $1 AND revoked_at IS NULL\n      AND (expires_at IS NULL OR expires_at > now())\n) AS \"active!\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "active!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "dec34a1c89ab38d913d3b40c18268450991bb2669a74f70bb2f037da156bb976"
+}

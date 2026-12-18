@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT page.id, page.doc_id, page.parent_page_id, page.depth, page.position, page.title,\n       page.version,\n       (SELECT count(*) FROM docs.doc_pages child\n        WHERE child.parent_page_id = page.id AND child.archived_at IS NULL) AS \"child_count!\",\n       page.updated_at, page.archived_at\nFROM docs.doc_pages page\nWHERE page.doc_id = $1\n  AND page.parent_page_id IS NOT DISTINCT FROM $2\n  AND (page.archived_at IS NOT NULL) = $3\n  AND ($4::bigint IS NULL OR (page.position::bigint, page.id) > ($4::bigint, $5::uuid))\nORDER BY page.position, page.id\nLIMIT $6\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "doc_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "doc_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "parent_page_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "parent_page_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "depth",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "depth"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "position",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "child_count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "archived_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_pages",
+            "name": "archived_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "Int8",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      true
+    ]
+  },
+  "hash": "cc809c72c12b47b5b466fe41a97c32530a84b7176b88d6a860b6e586162ca8ea"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ops.jobs SET status = 'succeeded', finished_at = $2 WHERE unique_key = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d3106acd73540d13dc11c05bc24d97a6e95a34bc75ec2a2f41ce7087f57b74ff"
+}

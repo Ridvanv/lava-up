@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO tasks.task_checklist_items\n    (checklist_id, task_id, group_id, parent_item_id, text, assignee_id, position,\n     created_by)\nVALUES ($1, $2, $3, $4, $5, $6,\n        (SELECT coalesce(max(position), 0) + 1 FROM tasks.task_checklist_items\n         WHERE checklist_id = $1 AND parent_item_id IS NOT DISTINCT FROM $4),\n        $7)\nRETURNING id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_checklist_items",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2ccb69bc5becb3a03bd215242e12150055c9ce5161c8c8776bace0b960536093"
+}

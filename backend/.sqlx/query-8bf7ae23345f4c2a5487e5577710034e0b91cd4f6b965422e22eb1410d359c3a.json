@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM auth.user_tokens WHERE user_id = $1 AND purpose = $2 AND used_at IS NULL\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "auth.user_token_purpose",
+            "kind": {
+              "Enum": [
+                "activation",
+                "password_reset"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8bf7ae23345f4c2a5487e5577710034e0b91cd4f6b965422e22eb1410d359c3a"
+}

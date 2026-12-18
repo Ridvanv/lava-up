@@ -1,0 +1,160 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO notifications.push_devices (user_id, platform, token, app_id, device_name)\nVALUES ($1, $2, $3, $4, $5)\n-- The token moves to the registering account (see the push_devices UNIQUE (token)).\nON CONFLICT (token) DO UPDATE\nSET user_id = EXCLUDED.user_id,\n    platform = EXCLUDED.platform,\n    app_id = EXCLUDED.app_id,\n    device_name = EXCLUDED.device_name,\n    updated_at = clock_timestamp(),\n    last_seen_at = clock_timestamp(),\n    invalidated_at = NULL\nRETURNING id, user_id, platform AS \"platform: PushPlatform\", token, app_id, device_name,\n          created_at, updated_at, last_seen_at, invalidated_at\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "platform: PushPlatform",
+        "type_info": {
+          "Custom": {
+            "name": "notifications.push_platform",
+            "kind": {
+              "Enum": [
+                "android",
+                "ios"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "platform"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "token",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "token"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "app_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "app_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "device_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "device_name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "last_seen_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "last_seen_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "invalidated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notifications.push_devices",
+            "name": "invalidated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "notifications.push_platform",
+            "kind": {
+              "Enum": [
+                "android",
+                "ios"
+              ]
+            }
+          }
+        },
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "6bae11a2dbd44a73e9799b9eee5ff7d0a91d58492b0655fa7a283d12536337a2"
+}

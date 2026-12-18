@@ -1,0 +1,111 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE auth.users\nSET status = CASE WHEN password_hash IS NULL THEN 'invited'::auth.user_status\n                  ELSE 'active'::auth.user_status END,\n    failed_login_attempts = 0,\n    locked_until = NULL\nWHERE id = $1 AND status = 'deactivated'\nRETURNING id, email, display_name, role AS \"role: Role\",\n          status AS \"status: UserStatus\", created_at\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "role: Role",
+        "type_info": {
+          "Custom": {
+            "name": "auth.user_role",
+            "kind": {
+              "Enum": [
+                "admin",
+                "project_manager",
+                "product_owner",
+                "developer"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "role"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "status: UserStatus",
+        "type_info": {
+          "Custom": {
+            "name": "auth.user_status",
+            "kind": {
+              "Enum": [
+                "invited",
+                "active",
+                "deactivated"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "47a6c2f43866aef5a3b28220d698768e2de4e1d22ba2d5f9ee734f0a0ca7e11a"
+}

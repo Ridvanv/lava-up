@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE chat.messages SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3a604b422c774350d08968c2ccc225d92d7d9a3fbc9eb6c2eb5864a8c7811b1d"
+}

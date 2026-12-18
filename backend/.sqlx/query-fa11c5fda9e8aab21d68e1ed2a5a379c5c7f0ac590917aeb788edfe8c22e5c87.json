@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE auth.login_challenges SET created_at = now() - interval '10 minutes',\n                                     expires_at = now() - interval '1 minute'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "fa11c5fda9e8aab21d68e1ed2a5a379c5c7f0ac590917aeb788edfe8c22e5c87"
+}

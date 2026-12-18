@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.epics SET archived_at = CASE WHEN $2 THEN now() ELSE NULL END WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "06d9685f3e36e9881787dcfb17a88b2dbb2dc2e6ae22dca55fc40b2b01b7be37"
+}

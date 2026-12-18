@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- A direct add; someone who was only in through a team becomes a direct member.\nINSERT INTO workspaces.group_members (group_id, workspace_id, user_id, added_by)\nVALUES ($1, $2, $3, $4)\nON CONFLICT (group_id, user_id) DO UPDATE SET direct = true\nWHERE NOT workspaces.group_members.direct\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "99796d28647400f5802f41e9c4bc8fab45b5b34435985cdf738d61a92a9459f0"
+}

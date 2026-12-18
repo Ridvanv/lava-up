@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE auth.user_two_factor SET last_used_step = $2 WHERE user_id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "37791798c3ddba20208c13e47718a50733d69ca8ce9f9e6e1a7fde9d9c5f33e1"
+}

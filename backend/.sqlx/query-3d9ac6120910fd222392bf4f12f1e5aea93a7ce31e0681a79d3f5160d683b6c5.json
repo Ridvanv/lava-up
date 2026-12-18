@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE workspaces.groups\nSET name = COALESCE($2, name),\n    folder_id = CASE WHEN $3 THEN $4 ELSE folder_id END,\n    description = CASE WHEN $5 THEN $6 ELSE description END\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Uuid",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3d9ac6120910fd222392bf4f12f1e5aea93a7ce31e0681a79d3f5160d683b6c5"
+}

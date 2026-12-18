@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE docs.docs SET name = $2, updated_at = clock_timestamp() WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "394d189e940e29f25ff91863ce9a5a41fd598a2e731799f4de6fec3052d6f0ef"
+}

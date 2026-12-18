@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n    SELECT 1 FROM chat.channels channel\n    WHERE channel.id = $1 AND channel.archived_at IS NULL\n      AND CASE WHEN channel.kind = 'direct' OR channel.is_private THEN EXISTS (\n                    SELECT 1 FROM chat.channel_members member\n                    WHERE member.channel_id = channel.id AND member.user_id = $2)\n               WHEN channel.workspace_id IS NULL THEN true\n               ELSE $3 OR EXISTS (\n                    SELECT 1 FROM workspaces.workspace_members member\n                    WHERE member.workspace_id = channel.workspace_id AND member.user_id = $2)\n          END\n) AS \"visible!\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visible!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "1df7df1ac10501469f83cfdf2f4d9599c2874084631f48047b17c773ed6a981c"
+}

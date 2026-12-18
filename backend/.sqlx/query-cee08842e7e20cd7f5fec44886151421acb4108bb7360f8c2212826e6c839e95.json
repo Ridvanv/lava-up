@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH scoped AS (\n    SELECT task_id, group_id FROM tasks.scope_tasks($1::text, $2, $3, $4, $5, $6, $7)\n    WHERE is_leaf\n),\nnumber_agg AS (\n    SELECT field.id AS field_id, field.name, field.group_id, field.position,\n           count(stored.task_id) AS value_count,\n           coalesce(sum(stored.number_value), 0)::double precision AS total,\n           coalesce(avg(stored.number_value), 0)::double precision AS average\n    FROM tasks.custom_fields field\n    JOIN scoped ON scoped.group_id = field.group_id\n    LEFT JOIN tasks.task_field_values stored ON stored.task_id = scoped.task_id\n        AND stored.field_id = field.id AND stored.kind = 'number'\n    WHERE field.kind = 'number' AND field.archived_at IS NULL\n       AND ($8 OR field.visibility <> 'manager'::tasks.field_visibility)\n    GROUP BY field.id, field.name, field.group_id, field.position\n),\ndropdown_agg AS (\n    SELECT field.id AS field_id, field.name AS field_name,\n           field.group_id, field.position,\n           option.id AS option_id, option.name AS option_name,\n           option.position AS option_position,\n           count(stored.task_id) AS option_count\n    FROM tasks.custom_fields field\n    JOIN scoped ON scoped.group_id = field.group_id\n    JOIN tasks.custom_field_options option ON option.field_id = field.id\n    LEFT JOIN tasks.task_field_values stored ON stored.task_id = scoped.task_id\n        AND stored.field_id = field.id AND stored.option_id = option.id\n    WHERE field.kind = 'dropdown' AND field.archived_at IS NULL\n       AND ($8 OR field.visibility <> 'manager'::tasks.field_visibility)\n    GROUP BY field.id, field.name, field.group_id, field.position,\n             option.id, option.name, option.position\n),\nnumbers AS (\n    SELECT jsonb_agg(jsonb_build_object(\n               'field_id', field_id, 'name', name,\n               'value_count', value_count, 'sum', total, 'average', average)\n           ORDER BY group_id, position, field_id) AS rows\n    FROM number_agg\n),\ndropdowns AS (\n    SELECT jsonb_agg(jsonb_build_object(\n               'field_id', field_id, 'field_name', field_name,\n               'option_id', option_id, 'option_name', option_name,\n               'count', option_count)\n           ORDER BY group_id, position, field_id, option_position, option_id) AS rows\n    FROM dropdown_agg\n)\nSELECT jsonb_build_object(\n           'numbers', coalesce((SELECT rows FROM numbers), '[]'::jsonb),\n           'dropdowns', coalesce((SELECT rows FROM dropdowns), '[]'::jsonb))\n       AS \"fields!: Json<FieldSummaries>\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "fields!: Json<FieldSummaries>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "tasks.task_kind",
+            "kind": {
+              "Enum": [
+                "task",
+                "milestone"
+              ]
+            }
+          }
+        },
+        "Bool"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "cee08842e7e20cd7f5fec44886151421acb4108bb7360f8c2212826e6c839e95"
+}

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM docs.doc_page_subscriptions\nWHERE page_id = $1 AND user_id = $2 AND connection_id = $3\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7f4ff2f33dc31bd6c57f01fb17edefeffede9d6510fcb1007a39e3e4554e0811"
+}

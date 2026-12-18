@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM auth.login_challenges WHERE id IN (\nSELECT id FROM auth.login_challenges WHERE expires_at < now() - interval '1 day' LIMIT $1)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6d4a18f65f4d75d5bfdaa187e38c9fa4cdb1ab441de302399bc5037f8ee62003"
+}

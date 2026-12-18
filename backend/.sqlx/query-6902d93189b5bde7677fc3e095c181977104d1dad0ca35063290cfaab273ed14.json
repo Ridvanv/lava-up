@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT secret_ciphertext, (enabled_at IS NOT NULL) AS \"enabled!\", last_used_step\nFROM auth.user_two_factor WHERE user_id = $1 FOR UPDATE\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "secret_ciphertext",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "auth.user_two_factor",
+            "name": "secret_ciphertext"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "enabled!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "last_used_step",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "auth.user_two_factor",
+            "name": "last_used_step"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      true
+    ]
+  },
+  "hash": "6902d93189b5bde7677fc3e095c181977104d1dad0ca35063290cfaab273ed14"
+}

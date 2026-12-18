@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE workspaces.group_members SET direct = false\nWHERE group_id = $1 AND user_id = $2 AND direct\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "21b953d6775fbab1f5dc54716a401c3a28082c0d72bd5804b932fb347bb6524c"
+}

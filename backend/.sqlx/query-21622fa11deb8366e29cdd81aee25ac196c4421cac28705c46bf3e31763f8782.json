@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO tasks.task_activity\n    (task_id, kind, actor_id, automation_id, chain_depth, details)\nSELECT task_id, $2, $3, $4, $5, $6 FROM unnest($1::uuid[]) AS task_id\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        {
+          "Custom": {
+            "name": "tasks.task_activity_kind",
+            "kind": {
+              "Enum": [
+                "created",
+                "status_changed",
+                "assignee_added",
+                "assignee_removed",
+                "priority_changed",
+                "start_date_changed",
+                "due_date_changed",
+                "due_date_reached",
+                "parent_changed",
+                "archived",
+                "restored",
+                "checklist_item_completed",
+                "checklist_item_reopened",
+                "field_changed",
+                "sprint_changed",
+                "epic_changed",
+                "story_points_changed",
+                "title_changed",
+                "description_changed",
+                "tag_added",
+                "tag_removed",
+                "comment_added",
+                "comment_edited",
+                "comment_deleted",
+                "link_added",
+                "link_removed",
+                "attachment_added",
+                "attachment_removed",
+                "branch_linked",
+                "branch_unlinked",
+                "github_commit_linked",
+                "github_pr_linked"
+              ]
+            }
+          }
+        },
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "21622fa11deb8366e29cdd81aee25ac196c4421cac28705c46bf3e31763f8782"
+}

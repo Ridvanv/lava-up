@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM tasks.backlog_point_locks\nWHERE workspace_id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "916c6ce9a245aa877af7a1e69a7264a14d134d8c044953f88e46b7ce96a1d4f5"
+}

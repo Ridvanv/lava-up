@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.recurrence_series\nSET mode = $2, unit = $3, every = $4, weekdays = $5, month_day = $6, ends_on = $7,\n    max_occurrences = $8, copy_subtasks = $9, stopped_at = NULL,\n    schedule_version = schedule_version + 1, updated_at = clock_timestamp()\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        {
+          "Custom": {
+            "name": "tasks.recurrence_mode",
+            "kind": {
+              "Enum": [
+                "on_complete",
+                "on_schedule"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "tasks.recurrence_unit",
+            "kind": {
+              "Enum": [
+                "day",
+                "week",
+                "month",
+                "year"
+              ]
+            }
+          }
+        },
+        "Int4",
+        "Int2Array",
+        "Int2",
+        "Date",
+        "Int4",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "59c29b11313db365d1360a59593f8fb83d7851ec6243f0ef36386325adb035a3"
+}

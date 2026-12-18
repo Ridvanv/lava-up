@@ -1,0 +1,25 @@
+# Local copy of the production routing:
+# one origin, /api/* to the backend, everything else to the SvelteKit app.
+{
+	admin off
+}
+
+:80 {
+	encode zstd gzip
+
+	@api path /api/*
+	handle @api {
+		reverse_proxy {$API_UPSTREAM:backend:8080} {
+			# never buffer the Connect Watch stream
+			flush_interval -1
+			transport http {
+				read_timeout 0
+			}
+		}
+	}
+
+	# Includes Vite's HMR WebSocket in development.
+	handle {
+		reverse_proxy {$WEB_UPSTREAM:web:3000}
+	}
+}

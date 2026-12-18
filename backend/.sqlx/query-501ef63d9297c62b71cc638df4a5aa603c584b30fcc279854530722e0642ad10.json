@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE dashboards.dashboards SET archived_at = NULL WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "501ef63d9297c62b71cc638df4a5aa603c584b30fcc279854530722e0642ad10"
+}

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO docs.doc_page_updates\n    (page_id, workspace_id, sequence, update, author_id, connection_id)\nSELECT $1, $2, 1, $3, NULL, $4\nWHERE NOT EXISTS (SELECT 1 FROM docs.doc_page_updates WHERE page_id = $1)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bytea",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4c4463a971fb9005e641470b9510a45d3bfc9e1262aa41f24d2a0b1eb4ff86ac"
+}

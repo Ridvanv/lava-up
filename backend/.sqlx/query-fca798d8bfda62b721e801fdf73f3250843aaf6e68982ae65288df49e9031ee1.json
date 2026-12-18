@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO docs.doc_page_task_links (page_id, workspace_id, task_id)\nSELECT $1, $2, task_id FROM unnest($3::uuid[]) AS task_id\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fca798d8bfda62b721e801fdf73f3250843aaf6e68982ae65288df49e9031ee1"
+}

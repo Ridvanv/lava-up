@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE subtree AS (\n    SELECT id FROM tasks.tasks WHERE id = $1\n    UNION ALL\n    SELECT child.id FROM tasks.tasks child JOIN subtree ON child.parent_task_id = subtree.id)\nSELECT (SELECT time_estimate_minutes FROM tasks.tasks WHERE id = $1) AS own,\n       coalesce(sum(task.time_estimate_minutes), 0)::bigint AS \"total!\"\nFROM tasks.tasks task\nWHERE task.id IN (SELECT id FROM subtree)\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "own",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "36dce1216530b743fb113f2c84587ebe2df2b1eb6250c17bae5ec31934522bc0"
+}

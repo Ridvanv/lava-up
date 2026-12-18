@@ -1,0 +1,6 @@
+{% extends "email/layout.mjml" %}
+{% block title %}Two-factor authentication {{ email.change }}{% endblock %}
+{% block content %}
+<mj-text>Two-factor authentication for your Lava Up account was {{ email.change }}.</mj-text>
+<mj-text>If this wasn't you, change your password immediately and contact an administrator.</mj-text>
+{% endblock %}

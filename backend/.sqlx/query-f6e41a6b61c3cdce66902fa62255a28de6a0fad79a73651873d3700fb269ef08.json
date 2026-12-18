@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT sub.user_id\nFROM docs.doc_page_subscriptions sub\nJOIN docs.doc_pages page ON page.id = sub.page_id\nJOIN docs.docs doc ON doc.id = page.doc_id\nWHERE sub.page_id = $1 AND page.archived_at IS NULL AND doc.archived_at IS NULL\n  AND docs.doc_is_visible(doc.id, sub.user_id,\n        EXISTS (SELECT 1 FROM auth.users actor\n                WHERE actor.id = sub.user_id AND actor.role = 'admin'))\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_page_subscriptions",
+            "name": "user_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f6e41a6b61c3cdce66902fa62255a28de6a0fad79a73651873d3700fb269ef08"
+}

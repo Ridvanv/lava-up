@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integrations.github_webhook_deliveries SET processed_at = now(), error = $2 WHERE delivery_id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f9906ae4499c5edf8eaf117b34b44dd1268dafebc0338c2888d4ce6da4f3511d"
+}

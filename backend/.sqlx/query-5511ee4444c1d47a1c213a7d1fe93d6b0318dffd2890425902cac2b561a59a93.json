@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH map AS (SELECT * FROM unnest($1::uuid[], $2::uuid[]) AS m(old_id, new_id))\nINSERT INTO tasks.task_assignees (task_id, group_id, user_id, assigned_by, assigned_at)\nSELECT map.new_id, $3, assignee.user_id, assignee.assigned_by, clock_timestamp()\nFROM tasks.task_assignees assignee JOIN map ON map.old_id = assignee.task_id\nWHERE EXISTS (SELECT 1 FROM workspaces.group_members member\n              WHERE member.group_id = $3 AND member.user_id = assignee.user_id)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "UuidArray",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5511ee4444c1d47a1c213a7d1fe93d6b0318dffd2890425902cac2b561a59a93"
+}

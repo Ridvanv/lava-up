@@ -1,0 +1,8 @@
+{% extends "email/layout.mjml" %}
+{% block title %}You have been invited to Lava Up{% endblock %}
+{% block content %}
+<mj-text>An administrator created a Lava Up account for you. Set your password to activate it.</mj-text>
+<mj-button href="{{ email.link }}">Set your password</mj-button>
+<mj-text font-size="13px" color="#52606d">This link expires in {{ email.valid_hours }} hours and can only be used once. If the button does not work, open this address: {{ email.link }}</mj-text>
+<mj-text font-size="13px" color="#52606d">If you were not expecting this, you can ignore this email.</mj-text>
+{% endblock %}

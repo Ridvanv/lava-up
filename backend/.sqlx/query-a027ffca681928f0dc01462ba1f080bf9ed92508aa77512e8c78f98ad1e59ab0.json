@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integrations.github_space_repos (workspace_id, repo_owner, repo_name, updated_by)\nVALUES ($1, $2, $3, $4)\nON CONFLICT (workspace_id) DO UPDATE\nSET repo_owner = EXCLUDED.repo_owner, repo_name = EXCLUDED.repo_name,\n    updated_by = EXCLUDED.updated_by, updated_at = now()\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a027ffca681928f0dc01462ba1f080bf9ed92508aa77512e8c78f98ad1e59ab0"
+}

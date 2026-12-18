@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO auth.users (email, display_name, role, status, password_hash)\n             VALUES ($1, 'Test User', $2, 'active', $3) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        {
+          "Custom": {
+            "name": "auth.user_role",
+            "kind": {
+              "Enum": [
+                "admin",
+                "project_manager",
+                "product_owner",
+                "developer"
+              ]
+            }
+          }
+        },
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "64c8a9b76e1c55b63908fe55c1bb3d1cdd3fe4b8a023c2487735c50859f4bab5"
+}

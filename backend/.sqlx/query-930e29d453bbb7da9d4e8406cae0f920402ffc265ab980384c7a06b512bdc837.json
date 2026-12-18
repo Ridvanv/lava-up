@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.task_checklists SET position = ordered.position\nFROM unnest($2::uuid[]) WITH ORDINALITY AS ordered(id, position)\nWHERE task_checklists.id = ordered.id AND task_checklists.task_id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "930e29d453bbb7da9d4e8406cae0f920402ffc265ab980384c7a06b512bdc837"
+}

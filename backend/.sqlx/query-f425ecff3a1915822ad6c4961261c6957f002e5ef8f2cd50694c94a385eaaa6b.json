@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.custom_fields SET archived_at = CASE WHEN $2 THEN now() ELSE NULL END WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f425ecff3a1915822ad6c4961261c6957f002e5ef8f2cd50694c94a385eaaa6b"
+}

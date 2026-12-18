@@ -1,0 +1,61 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO tasks.recurrence_series (workspace_id, group_id, latest_task_id, mode, unit, every,\n                               weekdays, month_day, ends_on, max_occurrences,\n                               copy_subtasks, created_by)\nVALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)\nRETURNING id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.recurrence_series",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        {
+          "Custom": {
+            "name": "tasks.recurrence_mode",
+            "kind": {
+              "Enum": [
+                "on_complete",
+                "on_schedule"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "tasks.recurrence_unit",
+            "kind": {
+              "Enum": [
+                "day",
+                "week",
+                "month",
+                "year"
+              ]
+            }
+          }
+        },
+        "Int4",
+        "Int2Array",
+        "Int2",
+        "Date",
+        "Int4",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "782d07ea73ad12644a9514e27095231995be753682806dfb2b7ce852da863f47"
+}

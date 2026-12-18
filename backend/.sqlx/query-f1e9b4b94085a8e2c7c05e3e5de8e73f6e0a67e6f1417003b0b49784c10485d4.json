@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.custom_field_options SET name = COALESCE($2, name), color = COALESCE($3, color)\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f1e9b4b94085a8e2c7c05e3e5de8e73f6e0a67e6f1417003b0b49784c10485d4"
+}

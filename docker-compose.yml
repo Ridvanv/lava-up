@@ -1,0 +1,308 @@
+# Local development stack. Run from the repository root.
+#   pnpm dev                               # whole stack (docker compose up -d --wait), then the Electron app
+#   pnpm stack:up / pnpm stack:down        # only the containers; the app is at http://localhost:3000
+#   pnpm desktop:dev                       # only the Electron app, against the running stack
+#   docker compose up -d                   # whole stack; backend and web build and run inside Docker
+#   docker compose watch                   # same, and restarts the backend when backend/ changes
+#   docker compose logs -f backend         # build output and logs
+#   scripts/backend-test.sh                # tests in their own container against throwaway services
+#   scripts/backend-test.sh cargo clippy --workspace --all-targets -- -D warnings   # any cargo command
+#   docker compose exec backend cargo run -q -- create-admin --email you@example.com --name "Your Name"
+#   docker compose --profile release up -d --build backend-release   # the production image, on port 8081
+#   docker compose --profile release up -d --build proxy-release     # production web image + proxy, on port 3001
+#
+# Build output (target/) and the cargo registry live in the named volumes
+# backend-target and cargo-registry, never on the host. `docker volume rm
+# lava-up_backend-target` is the in-Docker `cargo clean`.
+
+x-backend-environment: &backend-environment
+  APP_ENV: ${APP_ENV:-development}
+  APP_PORT: 8080
+  DATABASE_URL: postgres://${POSTGRES_USER:-lavaup}:${POSTGRES_PASSWORD:-lavaup}@postgres:5432/${POSTGRES_DB:-lavaup}
+  DATABASE_MAX_CONNECTIONS: ${DATABASE_MAX_CONNECTIONS:-10}
+  REDIS_URL: redis://redis:6379
+  RUST_LOG: ${RUST_LOG:-info,lava_up=debug}
+  APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:3000}
+  SMTP_HOST: mailpit
+  SMTP_PORT: 1025
+  SMTP_TLS: none
+  # Empty means the built-in development key (refused in production).
+  TWO_FACTOR_ENCRYPTION_KEY: ${TWO_FACTOR_ENCRYPTION_KEY:-}
+  # Behind the `proxy` service: rate limits and audit logs see the browser's IP (X-Forwarded-For).
+  TRUST_PROXY: "true"
+  # Development admin for Postman; empty means none (see .env.example).
+  DEV_ADMIN_EMAIL: ${DEV_ADMIN_EMAIL:-}
+  DEV_ADMIN_PASSWORD: ${DEV_ADMIN_PASSWORD:-}
+  STORAGE_ENDPOINT: http://storage:9000
+  STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID:-lavaup}
+  STORAGE_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY:-lavaup-development-only}
+
+x-backend-dependencies: &backend-dependencies
+  postgres:
+    condition: service_healthy
+  # The backend also starts (degraded, without cache) if Redis is down.
+  redis:
+    condition: service_started
+  mailpit:
+    condition: service_started
+  storage:
+    condition: service_started
+
+services:
+  # Development backend: debug build with incremental compilation, source
+  # bind-mounted from ./backend. The first start compiles everything (a few
+  # minutes); later restarts only rebuild what changed.
+  backend:
+    build:
+      context: ./backend
+      target: dev
+    depends_on: *backend-dependencies
+    environment: *backend-environment
+    volumes:
+      - ./backend:/app
+      - backend-target:/app/target
+      - cargo-registry:/usr/local/cargo/registry
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      # The first start compiles the whole crate.
+      start_period: 15m
+    restart: unless-stopped
+    develop:
+      watch:
+        - path: ./backend/src
+          action: restart
+        - path: ./backend/queries
+          action: restart
+        - path: ./backend/migrations
+          action: restart
+        - path: ./backend/templates
+          action: restart
+        - path: ./backend/Cargo.toml
+          action: restart
+
+  # Development web app: SvelteKit + Vite with hot reload (web/Dockerfile, target dev). The
+  # repository is bind-mounted; node_modules and .svelte-kit stay in volumes (Linux binaries).
+  # Reachable only through `proxy`, like production.
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      target: dev
+    environment:
+      API_INTERNAL_URL: http://backend:8080
+      API_PROXY_TARGET: http://backend:8080
+      # D12: the login screen's demo panel shows the backend's development admin.
+      PUBLIC_DEMO_LOGIN: ${PUBLIC_DEMO_LOGIN:-true}
+      DEMO_LOGIN_EMAIL: ${DEV_ADMIN_EMAIL:-}
+      DEMO_LOGIN_PASSWORD: ${DEV_ADMIN_PASSWORD:-}
+    volumes:
+      - .:/repo
+      - web-root-node-modules:/repo/node_modules
+      - web-node-modules:/repo/web/node_modules
+      - web-sdk-node-modules:/repo/packages/sdk/node_modules
+      - web-svelte-kit:/repo/web/.svelte-kit
+      - pnpm-store:/pnpm/store
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      # The first start installs dependencies.
+      start_period: 5m
+    restart: unless-stopped
+    # `docker compose watch`: a dependency change (pnpm add on the host) restarts the container,
+    # whose entry point reinstalls into the node_modules volumes. Source edits use Vite's HMR.
+    develop:
+      watch:
+        - path: ./pnpm-lock.yaml
+          action: restart
+
+  # The single public origin (APP_PUBLIC_URL=http://localhost:3000): /api/* → backend, rest → web.
+  proxy:
+    image: caddy:2-alpine
+    depends_on:
+      web:
+        condition: service_started
+      backend:
+        condition: service_started
+    ports:
+      - "${WEB_PORT:-3000}:80"
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+    restart: unless-stopped
+
+  # Production web image (web/Dockerfile, target runtime) behind its own proxy on port 3001.
+  # Opt-in, to check the image before a deployment (the live stream needs APP_PUBLIC_URL to match).
+  web-release:
+    profiles: [release]
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      target: runtime
+    environment:
+      ORIGIN: http://localhost:3001
+      API_INTERNAL_URL: http://backend:8080
+      ADDRESS_HEADER: X-Forwarded-For
+      XFF_DEPTH: 1
+    restart: unless-stopped
+
+  proxy-release:
+    profiles: [release]
+    image: caddy:2-alpine
+    depends_on: [web-release]
+    environment:
+      WEB_UPSTREAM: web-release:3000
+    ports:
+      - "3001:80"
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+    restart: unless-stopped
+
+  # Production image (backend/Dockerfile, final stage): release build, no
+  # toolchain, non-root. Opt-in, to check the image before a deployment.
+  backend-release:
+    profiles: [release]
+    build: ./backend
+    depends_on: *backend-dependencies
+    environment: *backend-environment
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lavaup}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lavaup}
+      POSTGRES_DB: ${POSTGRES_DB:-lavaup}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # Shared cache and rate limits. A cache only: no persistence, Postgres is the source of truth.
+  redis:
+    image: redis:8-alpine
+    # A cache with a memory cap: every key has a TTL, so volatile-lru only evicts
+    # entries that can be reloaded (sessions and lists come back from Postgres).
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # Development-only SMTP server that catches every email. Inbox: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    restart: unless-stopped
+
+  # Development S3-compatible object store for attachment contents (Versity S3
+  # Gateway on a local directory; MinIO no longer publishes images). The backend
+  # creates its bucket at startup in development.
+  storage:
+    image: versity/versitygw:v1.10.0
+    command: ["--port", ":9000", "posix", "/data"]
+    environment:
+      ROOT_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID:-lavaup}
+      ROOT_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY:-lavaup-development-only}
+    ports:
+      - "${STORAGE_PORT:-9000}:9000"
+    volumes:
+      - storage-data:/data
+    restart: unless-stopped
+
+  # ---- Tests (profile "test") ----
+  # Their own Postgres, Redis and S3 store: in memory, no host ports, gone when
+  # stopped, so tests never touch the development data. The test container
+  # shares the dev build cache volumes. Run with scripts/backend-test.sh.
+  backend-test:
+    profiles: [test]
+    build:
+      context: ./backend
+      target: dev
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+      storage-test:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgres://lavaup:lavaup@postgres-test:5432/lavaup_test
+      REDIS_URL: redis://redis-test:6379
+      STORAGE_ENDPOINT: http://storage-test:9000
+      STORAGE_ACCESS_KEY_ID: lavaup
+      STORAGE_SECRET_ACCESS_KEY: lavaup-test-only
+      RUST_LOG: warn
+    volumes:
+      - ./backend:/app
+      - backend-target:/app/target
+      - cargo-registry:/usr/local/cargo/registry
+    command: ["cargo", "test", "--workspace"]
+
+  postgres-test:
+    profiles: [test]
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: lavaup
+      POSTGRES_PASSWORD: lavaup
+      POSTGRES_DB: lavaup_test
+    # Durability is pointless for throwaway test data, and turning it off makes
+    # every #[sqlx::test] database much faster to create and fill.
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off", "-c", "max_connections=300"]
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lavaup -d lavaup_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis-test:
+    profiles: [test]
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  storage-test:
+    profiles: [test]
+    image: versity/versitygw:v1.10.0
+    command: ["--port", ":9000", "posix", "/data"]
+    environment:
+      ROOT_ACCESS_KEY_ID: lavaup
+      ROOT_SECRET_ACCESS_KEY: lavaup-test-only
+    tmpfs:
+      - /data
+
+volumes:
+  web-root-node-modules:
+  web-node-modules:
+  web-sdk-node-modules:
+  web-svelte-kit:
+  pnpm-store:
+  postgres-data:
+  storage-data:
+  backend-target:
+  cargo-registry:

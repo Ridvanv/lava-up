@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE notifications.push_devices SET invalidated_at = clock_timestamp(), updated_at = clock_timestamp() WHERE user_id = $1 AND invalidated_at IS NULL\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "60e94145f01b15982854d1c33001d25d6e6559187dae9b1fb2289805fc7c3a7d"
+}

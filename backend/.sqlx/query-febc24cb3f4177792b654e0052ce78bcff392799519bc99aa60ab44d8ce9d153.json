@@ -1,0 +1,232 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT share.id, share.kind AS \"kind: ShareKind\",\n       share.resource_type AS \"resource_type: ShareResourceType\",\n       share.resource_id, share.token_hash, share.grantee_id,\n       share.scope AS \"scope: ShareScope\",\n       share.expires_at, share.revoked_at, share.created_by,\n       share.created_at, share.last_used_at,\n       share.details AS \"details: Json<Value>\",\n       grantee.email AS \"grantee_email?\"\nFROM sharing.shares share\nLEFT JOIN auth.users grantee ON grantee.id = share.grantee_id\nWHERE share.resource_type = $1 AND share.resource_id = $2\nORDER BY share.created_at DESC, share.id DESC\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "sharing.shares",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind: ShareKind",
+        "type_info": {
+          "Custom": {
+            "name": "sharing.share_kind",
+            "kind": {
+              "Enum": [
+                "link",
+                "grant"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "sharing.shares",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "resource_type: ShareResourceType",
+        "type_info": {
+          "Custom": {
+            "name": "sharing.share_resource_type",
+            "kind": {
+              "Enum": [
+                "workspace",
+                "group",
+                "task",
+                "doc",
+                "doc_page",
+                "sprint"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "sharing.shares",
+            "name": "resource_type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "resource_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "sharing.shares",
+            "name": "resource_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "token_hash",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "sharing.shares",
+            "name": "token_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "grantee_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "sharing.shares",
+            "name": "grantee_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "scope: ShareScope",
+        "type_info": {
+          "Custom": {
+            "name": "sharing.share_scope",
+            "kind": {
+              "Enum": [
+                "view"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "sharing.shares",
+            "name": "scope"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "sharing.shares",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "revoked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "sharing.shares",
+            "name": "revoked_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "sharing.shares",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "sharing.shares",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "last_used_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "sharing.shares",
+            "name": "last_used_at"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "details: Json<Value>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "sharing.shares",
+            "name": "details"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "grantee_email?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "email"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        {
+          "Custom": {
+            "name": "sharing.share_resource_type",
+            "kind": {
+              "Enum": [
+                "workspace",
+                "group",
+                "task",
+                "doc",
+                "doc_page",
+                "sprint"
+              ]
+            }
+          }
+        },
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "febc24cb3f4177792b654e0052ce78bcff392799519bc99aa60ab44d8ce9d153"
+}

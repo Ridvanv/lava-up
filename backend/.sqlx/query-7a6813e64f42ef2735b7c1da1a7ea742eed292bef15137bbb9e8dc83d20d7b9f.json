@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Everyone active, with a status that has not expired and when they were last seen.\nSELECT id AS user_id, display_name,\n       CASE WHEN status_expires_at IS NULL OR status_expires_at > now() THEN status_emoji END AS status_emoji,\n       CASE WHEN status_expires_at IS NULL OR status_expires_at > now() THEN status_text END AS status_text,\n       CASE WHEN status_expires_at IS NULL OR status_expires_at > now() THEN status_expires_at END AS status_expires_at,\n       last_seen_at\nFROM auth.users\nWHERE status = 'active'\nORDER BY lower(display_name), id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status_emoji",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "status_text",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "status_expires_at",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "last_seen_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "last_seen_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      true
+    ]
+  },
+  "hash": "7a6813e64f42ef2735b7c1da1a7ea742eed292bef15137bbb9e8dc83d20d7b9f"
+}

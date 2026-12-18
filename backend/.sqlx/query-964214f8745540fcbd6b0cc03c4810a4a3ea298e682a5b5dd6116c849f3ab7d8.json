@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\nSELECT 1 FROM workspaces.statuses status\nJOIN workspaces.groups work_group ON work_group.id = status.group_id\nWHERE status.id = $1 AND work_group.workspace_id = $2)\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exists",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "964214f8745540fcbd6b0cc03c4810a4a3ea298e682a5b5dd6116c849f3ab7d8"
+}

@@ -1,0 +1,22 @@
+{
+	"name": "@lavaup/desktop",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "Electron shell around the Lava Up web app.",
+	"main": "dist/main/index.cjs",
+	"scripts": {
+		"build": "node scripts/build.ts",
+		"dev": "node scripts/dev.ts",
+		"start": "electron .",
+		"typecheck": "tsc -p tsconfig.json",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@types/node": "26.6.11",
+		"electron": "^45.5.0",
+		"esbuild": "^0.28.2",
+		"typescript": "6.0.3",
+		"vitest": "5.1.2"
+	}
+}

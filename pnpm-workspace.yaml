@@ -1,0 +1,12 @@
+packages:
+  - web
+  - desktop
+  - packages/*
+minimumReleaseAgeExclude:
+  - '@eslint/config-array@0.23.7'
+  - eslint@10.16.0
+# Install scripts allowed (everything else stays blocked): Electron downloads its binary,
+# esbuild installs its platform binary.
+allowBuilds:
+  electron: true
+  esbuild: true

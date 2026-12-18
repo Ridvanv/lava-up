@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE chat.messages SET body = $2, mentions = $3, edited_at = now()\nWHERE id = $1 AND deleted_at IS NULL\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3c153af01c300aabc02d48341facfcb95c95a24626482d73e8615cc4604e65d2"
+}

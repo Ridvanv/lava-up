@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM integrations.ai_settings\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "2ceab331ac5862e2fcd1f999d9d635192c188b7dbb9fd1839c5ccf7ae13fd0eb"
+}

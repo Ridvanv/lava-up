@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM auth.user_tokens WHERE id IN (\nSELECT id FROM auth.user_tokens\nWHERE expires_at < now() - interval '1 day' OR used_at < now() - interval '1 day'\nLIMIT $1)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "42e6ad56d73bc508096dc255f4a6eeb6c6ad4628714d2f828576815f61d56e66"
+}

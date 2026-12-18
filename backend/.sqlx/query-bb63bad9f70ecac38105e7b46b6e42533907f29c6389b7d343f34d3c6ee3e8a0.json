@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- How many of `$1` are not active projects.\nSELECT count(*) AS \"count!\"\nFROM unnest($1::uuid[]) AS wanted(id)\nWHERE NOT EXISTS (\n    SELECT 1 FROM workspaces.groups grp WHERE grp.id = wanted.id AND grp.archived_at IS NULL\n)\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "bb63bad9f70ecac38105e7b46b6e42533907f29c6389b7d343f34d3c6ee3e8a0"
+}

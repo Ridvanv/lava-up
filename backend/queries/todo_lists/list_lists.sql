@@ -1,0 +1,1 @@
+SELECT id,workspace_id,name,description,created_by,created_at,updated_at,archived_at FROM workspaces.todo_lists WHERE workspace_id=$1 AND ($2 OR archived_at IS NULL) AND (NOT $2 OR archived_at IS NOT NULL) ORDER BY name,id

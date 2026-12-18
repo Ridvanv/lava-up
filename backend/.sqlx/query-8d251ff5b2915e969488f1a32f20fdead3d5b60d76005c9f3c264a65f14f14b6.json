@@ -1,0 +1,164 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT activity.id, activity.task_id, task.group_id, task.workspace_id,\n       activity.kind AS \"kind: ActivityKind\", activity.details,\n       activity.occurred_at, activity.chain_depth, activity.automation_id\nFROM tasks.task_activity activity\nJOIN tasks.tasks task ON task.id = activity.task_id\nWHERE activity.id = $1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_activity",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "task_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_activity",
+            "name": "task_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "workspace_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "kind: ActivityKind",
+        "type_info": {
+          "Custom": {
+            "name": "tasks.task_activity_kind",
+            "kind": {
+              "Enum": [
+                "created",
+                "status_changed",
+                "assignee_added",
+                "assignee_removed",
+                "priority_changed",
+                "start_date_changed",
+                "due_date_changed",
+                "due_date_reached",
+                "parent_changed",
+                "archived",
+                "restored",
+                "checklist_item_completed",
+                "checklist_item_reopened",
+                "field_changed",
+                "sprint_changed",
+                "epic_changed",
+                "story_points_changed",
+                "title_changed",
+                "description_changed",
+                "tag_added",
+                "tag_removed",
+                "comment_added",
+                "comment_edited",
+                "comment_deleted",
+                "link_added",
+                "link_removed",
+                "attachment_added",
+                "attachment_removed",
+                "branch_linked",
+                "branch_unlinked",
+                "github_commit_linked",
+                "github_pr_linked"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "tasks.task_activity",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "details",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_activity",
+            "name": "details"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "occurred_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_activity",
+            "name": "occurred_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "chain_depth",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_activity",
+            "name": "chain_depth"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "automation_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_activity",
+            "name": "automation_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "8d251ff5b2915e969488f1a32f20fdead3d5b60d76005c9f3c264a65f14f14b6"
+}

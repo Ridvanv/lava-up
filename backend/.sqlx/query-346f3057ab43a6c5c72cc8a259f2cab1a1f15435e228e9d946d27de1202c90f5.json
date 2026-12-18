@@ -1,0 +1,146 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT session.id AS session_id, session.family_id, session.user_id,\n       session.client AS \"client: ClientKind\",\n       session.csrf_token_hash, session.expires_at, account.email, account.display_name,\n       account.role AS \"role: Role\"\nFROM auth.sessions session\nJOIN auth.users account ON account.id = session.user_id\nWHERE session.token_hash = $1\n  AND session.revoked_at IS NULL\n  AND session.expires_at > now()\n  AND account.status = 'active'\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "session_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "family_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "family_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "client: ClientKind",
+        "type_info": {
+          "Custom": {
+            "name": "auth.session_client",
+            "kind": {
+              "Enum": [
+                "web",
+                "native"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "client"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "csrf_token_hash",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "csrf_token_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "role: Role",
+        "type_info": {
+          "Custom": {
+            "name": "auth.user_role",
+            "kind": {
+              "Enum": [
+                "admin",
+                "project_manager",
+                "product_owner",
+                "developer"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "role"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "346f3057ab43a6c5c72cc8a259f2cab1a1f15435e228e9d946d27de1202c90f5"
+}

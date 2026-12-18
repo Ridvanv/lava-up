@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE docs.doc_pages SET depth = depth + $2\nWHERE id IN (SELECT id FROM docs.page_subtree($1) WHERE id <> $1)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "683fb96fc2cfd62966bca932940f2265575a6e9029d1e632e0f43ed1cd9a3b84"
+}

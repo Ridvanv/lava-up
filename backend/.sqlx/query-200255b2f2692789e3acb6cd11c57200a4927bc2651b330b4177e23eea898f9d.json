@@ -1,0 +1,55 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- The top-level tasks of the planning list, with the estimates and logged time of each task's\n-- whole subtree (a running timer counts up to now). Logged time also counts the tasks of the\n-- sprint the task stands for. `$2` (lowercased, or null for all) keeps only tasks whose title,\n-- key, sprint name or sprint's project name contains it.\nWITH RECURSIVE top AS (\n    SELECT task.id, task.planned_month, task.position, task.planned_sprint_id\n    FROM tasks.tasks task\n    JOIN workspaces.groups grp ON grp.id = task.group_id\n    LEFT JOIN tasks.sprints sprint ON sprint.id = task.planned_sprint_id\n    LEFT JOIN workspaces.groups project ON project.id = sprint.group_id\n    WHERE task.group_id = $1 AND task.parent_task_id IS NULL AND task.archived_at IS NULL\n      AND ($2::text IS NULL\n           OR strpos(lower(task.title), $2) > 0\n           OR strpos(lower(grp.key || '-' || task.number), $2) > 0\n           OR strpos(lower(sprint.name), $2) > 0\n           OR strpos(lower(project.name), $2) > 0)\n), tree AS (\n    SELECT id AS root_id, id FROM top\n    UNION ALL\n    SELECT tree.root_id, child.id\n    FROM tasks.tasks child JOIN tree ON child.parent_task_id = tree.id\n    WHERE child.archived_at IS NULL\n)\nSELECT top.id AS \"id!\",\n       top.planned_month,\n       (SELECT coalesce(sum(task.time_estimate_minutes), 0)\n        FROM tree JOIN tasks.tasks task ON task.id = tree.id\n        WHERE tree.root_id = top.id)::bigint AS \"estimate_minutes!\",\n       (SELECT coalesce(sum(floor(extract(EPOCH FROM (coalesce(entry.ended_at, now()) - entry.started_at)))), 0)\n        FROM tree JOIN tasks.time_entries entry ON entry.task_id = tree.id\n        WHERE tree.root_id = top.id)::bigint\n       + (SELECT coalesce(sum(floor(extract(EPOCH FROM (coalesce(entry.ended_at, now()) - entry.started_at)))), 0)\n          FROM tasks.tasks work JOIN tasks.time_entries entry ON entry.task_id = work.id\n          WHERE top.planned_sprint_id IS NOT NULL AND work.sprint_id = top.planned_sprint_id\n            AND work.archived_at IS NULL)::bigint AS \"tracked_seconds!\"\nFROM top\nORDER BY top.planned_month NULLS LAST, top.position, top.id\nLIMIT 5000\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "planned_month",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "planned_month"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "estimate_minutes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "tracked_seconds!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "200255b2f2692789e3acb6cd11c57200a4927bc2651b330b4177e23eea898f9d"
+}

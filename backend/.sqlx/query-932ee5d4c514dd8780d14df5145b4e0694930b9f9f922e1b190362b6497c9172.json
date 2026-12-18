@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- Prep lists by name (all, or only `$1`), with the active projects that use them by default.\nSELECT prep.id, prep.name, prep.steps AS \"steps!\", prep.updated_at,\n       coalesce(\n           array_agg(link.group_id ORDER BY lower(grp.name)) FILTER (WHERE grp.id IS NOT NULL),\n           '{}'\n       ) AS \"project_ids!\"\nFROM workspaces.prep_lists prep\nLEFT JOIN workspaces.prep_list_projects link ON link.prep_list_id = prep.id\nLEFT JOIN workspaces.groups grp ON grp.id = link.group_id AND grp.archived_at IS NULL\nWHERE $1::uuid[] IS NULL OR prep.id = ANY($1)\nGROUP BY prep.id\nORDER BY lower(prep.name), prep.id\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workspaces.prep_lists",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.prep_lists",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "steps!",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "workspaces.prep_lists",
+            "name": "steps"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workspaces.prep_lists",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "project_ids!",
+        "type_info": "UuidArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "932ee5d4c514dd8780d14df5145b4e0694930b9f9f922e1b190362b6497c9172"
+}

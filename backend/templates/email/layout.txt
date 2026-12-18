@@ -1,0 +1,6 @@
+Hello{% if let Some(name) = email.name %} {{ name }}{% endif %},
+
+{% block content %}{% endblock %}
+
+--
+This is an automated message from Lava Up. Please do not reply.

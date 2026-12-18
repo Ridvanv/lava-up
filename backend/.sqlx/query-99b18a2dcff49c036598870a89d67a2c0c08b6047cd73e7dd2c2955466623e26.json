@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE docs.doc_pages page SET position = m.position\nFROM unnest($1::uuid[], $2::int[]) AS m(id, position)\nWHERE page.id = m.id\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "99b18a2dcff49c036598870a89d67a2c0c08b6047cd73e7dd2c2955466623e26"
+}

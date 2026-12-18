@@ -1,0 +1,226 @@
+syntax = "proto3";
+package lavaup.live.v1;
+
+// Why a notification was created. Values are stable API contract.
+enum NotificationKind {
+  // Never emitted.
+  NOTIFICATION_KIND_UNSPECIFIED = 0;
+  // The user was assigned to a task.
+  NOTIFICATION_KIND_TASK_ASSIGNED = 1;
+  // A task the user watches changed status.
+  NOTIFICATION_KIND_TASK_STATUS_CHANGED = 2;
+  // A task the user watches received a comment.
+  NOTIFICATION_KIND_COMMENT_CREATED = 3;
+  // The user was mentioned in a comment.
+  NOTIFICATION_KIND_MENTION_CREATED = 4;
+  // A sprint the user can see started.
+  NOTIFICATION_KIND_SPRINT_STARTED = 5;
+  // A sprint the user can see completed.
+  NOTIFICATION_KIND_SPRINT_COMPLETED = 6;
+  // A checklist item was assigned to the user.
+  NOTIFICATION_KIND_CHECKLIST_ITEM_ASSIGNED = 7;
+  // A recurring task created a new occurrence assigned to the user.
+  NOTIFICATION_KIND_RECURRING_OCCURRENCE_CREATED = 8;
+  // A timer the user started has been running for a long time.
+  NOTIFICATION_KIND_TIMER_REMINDER = 9;
+  // An automation rule notified the user about a task.
+  NOTIFICATION_KIND_AUTOMATION_TRIGGERED = 10;
+}
+
+// The stored notification, also available over REST.
+message NotificationEvent {
+  // Notification id, used as the reconnect cursor.
+  string id = 1;
+  // Why it was created.
+  NotificationKind kind = 2;
+  // Workspace the notification belongs to.
+  string workspace_id = 3;
+  // Task the notification is about, when there is one.
+  optional string task_id = 4;
+  // Sprint the notification is about, when there is one.
+  optional string sprint_id = 5;
+  // User who caused the notification, when there is one.
+  optional string actor_id = 6;
+  // Short human-readable summary.
+  string title = 7;
+  // Optional detail line.
+  string body = 8;
+  // Creation time, RFC 3339 in UTC.
+  string created_at = 9;
+}
+
+// The kind of change an entity hint reports.
+enum ChangeKind {
+  // Never emitted.
+  CHANGE_KIND_UNSPECIFIED = 0;
+  // The entity was created.
+  CHANGE_KIND_CREATED = 1;
+  // The entity was edited.
+  CHANGE_KIND_UPDATED = 2;
+  // Someone was assigned to the entity.
+  CHANGE_KIND_ASSIGNED = 3;
+  // The task moved to another status.
+  CHANGE_KIND_STATUS_CHANGED = 4;
+  // The entity was archived.
+  CHANGE_KIND_ARCHIVED = 5;
+}
+
+// A hint to re-fetch a task. REST holds the task itself.
+message TaskChangedEvent {
+  // Changed task id.
+  string task_id = 1;
+  // Workspace the task belongs to.
+  string workspace_id = 2;
+  // Group the task belongs to.
+  string group_id = 3;
+  // What changed.
+  ChangeKind change = 4;
+}
+
+// A hint to re-fetch a sprint. REST holds the sprint itself.
+message SprintChangedEvent {
+  // Changed sprint id.
+  string sprint_id = 1;
+  // Workspace the sprint belongs to.
+  string workspace_id = 2;
+  // Group the sprint belongs to.
+  string group_id = 3;
+  // What changed.
+  ChangeKind change = 4;
+}
+
+// Sent when a client lag exceeds the bounded queue.
+message ResyncEvent {
+  // Machine-readable reason, currently `queue_overflow`.
+  string reason = 1;
+}
+
+// A periodic keep-alive so idle streams stay open through proxies.
+message HeartbeatEvent {}
+
+// Week 23: a page update. Kept in v1 so both surfaces share one envelope.
+message DocChangedEvent {
+  // Changed page id.
+  string page_id = 1;
+  // Workspace the page belongs to.
+  string workspace_id = 2;
+  // Opaque CRDT update bytes, validated by the Week 23 unary RPC.
+  bytes update = 3;
+  // One-based position of the update in the page's append-only log.
+  uint64 sequence = 4;
+  // Editor connection that produced the update, when one is known.
+  optional string connection_id = 5;
+}
+
+// Week 23: ephemeral awareness, never stored.
+message AwarenessEvent {
+  // Page the cursor belongs to.
+  string page_id = 1;
+  // User whose cursor is reported.
+  string user_id = 2;
+  // Display name shown to collaborators.
+  string user_name = 3;
+  // Chosen collaborator color.
+  string color = 4;
+  // Opaque cursor position.
+  bytes cursor = 5;
+  // Opaque selection range.
+  bytes selection = 6;
+  // Editor connection the cursor belongs to.
+  string connection_id = 7;
+}
+
+// Week 23: an open page subscription was removed, usually because access was
+// revoked or the page was archived. The client must stop applying page events.
+message DocSubscriptionEndedEvent {
+  // Page the client must stop watching.
+  string page_id = 1;
+  // Workspace the page belongs to.
+  string workspace_id = 2;
+  // Machine-readable reason, e.g. `access_revoked` or `page_archived`.
+  string reason = 3;
+}
+
+// Week 23l: ephemeral task view presence/cursor, never stored.
+message TaskViewPresenceEvent {
+  // Group/view context.
+  string group_id = 1;
+  // Workspace the group belongs to.
+  string workspace_id = 2;
+  // User whose presence is reported.
+  string user_id = 3;
+  // Display name shown to collaborators.
+  string user_name = 4;
+  // Collaborator color.
+  string color = 5;
+  // Client-chosen view id (board/list/etc).
+  string view = 6;
+  // Optional focused task.
+  optional string task_id = 7;
+  // Optional focused field.
+  optional string field_id = 8;
+  // Editor/client connection id.
+  string connection_id = 9;
+}
+
+// Week 23l: ephemeral task field cell presence, never stored.
+message TaskFieldPresenceEvent {
+  // Task being edited/viewed.
+  string task_id = 1;
+  // Field being edited/viewed.
+  string field_id = 2;
+  // Workspace the task belongs to.
+  string workspace_id = 3;
+  // Group the task belongs to.
+  string group_id = 4;
+  // User whose presence is reported.
+  string user_id = 5;
+  // Display name shown to collaborators.
+  string user_name = 6;
+  // Collaborator color.
+  string color = 7;
+  // Opaque cursor/selection metadata.
+  bytes cursor = 8;
+  // Editor/client connection id.
+  string connection_id = 9;
+}
+
+// Week 23l: versioned task field value change, published after commit.
+message TaskFieldValueChangedEvent {
+  // Task whose field changed.
+  string task_id = 1;
+  // Field that changed.
+  string field_id = 2;
+  // Workspace the task belongs to.
+  string workspace_id = 3;
+  // Group the task belongs to.
+  string group_id = 4;
+  // Actor who changed it, when known.
+  optional string actor_id = 5;
+  // New value as JSON bytes, or empty when cleared.
+  bytes value_json = 6;
+  // Current field value timestamp, RFC3339 UTC; conflict token.
+  string updated_at = 7;
+  // True when value was cleared.
+  bool cleared = 8;
+}
+
+// A chat message was posted, edited or deleted in a channel the user can see.
+message ChatMessageEvent {
+  // Channel the message belongs to.
+  string channel_id = 1;
+  // Changed message id.
+  string message_id = 2;
+  // Workspace the channel belongs to.
+  string workspace_id = 3;
+  // What changed.
+  ChangeKind change = 4;
+}
+
+// Ephemeral typing indicator, never stored.
+message ChatTypingEvent {
+  // Channel someone is typing in.
+  string channel_id = 1;
+  // Who is typing.
+  string user_id = 2;
+}

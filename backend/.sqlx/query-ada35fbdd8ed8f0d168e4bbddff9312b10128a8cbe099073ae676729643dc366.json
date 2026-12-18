@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ops.audit_events SET details = '{}'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "ada35fbdd8ed8f0d168e4bbddff9312b10128a8cbe099073ae676729643dc366"
+}

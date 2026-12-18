@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT anchor.position AS \"lower?\",\n       (SELECT min(sibling.position) FROM tasks.tasks sibling\n        WHERE sibling.group_id = $1\n          AND sibling.parent_task_id IS NOT DISTINCT FROM $2\n          AND sibling.id <> $3\n          AND ($4::uuid IS NULL\n               OR (sibling.position, sibling.id) > (anchor.position, anchor.id)))\n       AS \"upper?\"\nFROM (SELECT 1) AS always\nLEFT JOIN tasks.tasks anchor ON anchor.id = $4\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lower?",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "position"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "upper?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      null
+    ]
+  },
+  "hash": "9b5c4320ee0cbd828c316b24c5ea2c5cfdee0e029558f440dbbcc3d17d59e303"
+}

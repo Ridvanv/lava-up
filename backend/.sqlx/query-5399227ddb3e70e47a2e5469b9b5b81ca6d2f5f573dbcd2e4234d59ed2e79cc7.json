@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM docs.doc_page_user_links WHERE page_id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5399227ddb3e70e47a2e5469b9b5b81ca6d2f5f573dbcd2e4234d59ed2e79cc7"
+}

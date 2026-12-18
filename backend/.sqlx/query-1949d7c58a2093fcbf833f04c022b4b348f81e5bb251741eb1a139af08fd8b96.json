@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integrations.onedrive_settings (\n    singleton, access_token_ciphertext, access_token_hint, encryption_key_ciphertext, folder,\n    interval_hours, updated_by\n)\nVALUES (true, $1, $2, $3, $4, $5, $6)\nON CONFLICT (singleton) DO UPDATE\nSET access_token_ciphertext = EXCLUDED.access_token_ciphertext,\n    access_token_hint = EXCLUDED.access_token_hint,\n    encryption_key_ciphertext = EXCLUDED.encryption_key_ciphertext,\n    folder = EXCLUDED.folder,\n    interval_hours = EXCLUDED.interval_hours,\n    updated_by = EXCLUDED.updated_by,\n    updated_at = now()\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Text",
+        "Bytea",
+        "Text",
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1949d7c58a2093fcbf833f04c022b4b348f81e5bb251741eb1a139af08fd8b96"
+}

@@ -1,0 +1,122 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, dashboard_id, kind AS \"kind: WidgetKind\", title,\n       jsonb_build_object('x', x, 'y', y, 'width', width, 'height', height)\n           AS \"layout!: Json<WidgetLayout>\",\n       configuration AS \"configuration: Json<WidgetConfig>\",\n       created_at, updated_at\nFROM dashboards.dashboard_widgets WHERE id = $1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboard_widgets",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "dashboard_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboard_widgets",
+            "name": "dashboard_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "kind: WidgetKind",
+        "type_info": {
+          "Custom": {
+            "name": "dashboards.dashboard_widget_kind",
+            "kind": {
+              "Enum": [
+                "status_breakdown",
+                "workload",
+                "sprint_burndown",
+                "time_tracked",
+                "custom_field_summary",
+                "task_list",
+                "note"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboard_widgets",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboard_widgets",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "layout!: Json<WidgetLayout>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "configuration: Json<WidgetConfig>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboard_widgets",
+            "name": "configuration"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboard_widgets",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "dashboards.dashboard_widgets",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "72431518850de302b9e2837dd588fe1b3ca8ef69dae93aa0003aa776231272ae"
+}

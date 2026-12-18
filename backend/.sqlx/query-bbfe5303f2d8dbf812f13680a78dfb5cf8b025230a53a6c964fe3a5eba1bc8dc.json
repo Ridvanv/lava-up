@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE notifications.push_devices SET last_seen_at = clock_timestamp(), updated_at = clock_timestamp() WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bbfe5303f2d8dbf812f13680a78dfb5cf8b025230a53a6c964fe3a5eba1bc8dc"
+}

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.recurrence_series\nSET latest_task_id = $2, occurrences = $3, updated_at = clock_timestamp()\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "10db6c4dfa8ae3f5dfe878e688d7b9f3344f1aaaadeb3b4e419047480d28f895"
+}

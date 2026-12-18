@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE tasks.recurrence_series\nSET stopped_at = coalesce(stopped_at, clock_timestamp()), updated_at = clock_timestamp()\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a29545acb1edf01ed87a9ae0bf43cf67bcdf85f284d93f4fdc35f53c0474417e"
+}

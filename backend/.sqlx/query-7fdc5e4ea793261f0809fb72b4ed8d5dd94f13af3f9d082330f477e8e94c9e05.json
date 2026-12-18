@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- The app is open: mark the person online and learn their time zone if they have none yet.\nUPDATE auth.users\nSET last_seen_at = now(), time_zone = COALESCE(time_zone, $2)\nWHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7fdc5e4ea793261f0809fb72b4ed8d5dd94f13af3f9d082330f477e8e94c9e05"
+}

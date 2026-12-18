@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"count!\" FROM ops.audit_events\n           WHERE action = 'workspace_updated' AND details -> 'changed' ? 'point_scale'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a3f1879c8d5b216dd3dcc00595c74f6dba9021315086478dd1cfdb7f54aa738d"
+}

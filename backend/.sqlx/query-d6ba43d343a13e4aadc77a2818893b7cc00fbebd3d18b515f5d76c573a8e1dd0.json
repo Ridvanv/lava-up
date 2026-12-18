@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\nSELECT 1 FROM tasks.sprints sprint\nJOIN workspaces.groups work_group ON work_group.id = sprint.group_id\nWHERE sprint.id = $1 AND work_group.workspace_id = $2)\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exists",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "d6ba43d343a13e4aadc77a2818893b7cc00fbebd3d18b515f5d76c573a8e1dd0"
+}

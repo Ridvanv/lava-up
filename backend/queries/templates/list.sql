@@ -1,0 +1,1 @@
+SELECT id,workspace_id,kind as "kind: TemplateKind",name,description,payload,created_by,created_at,updated_at,archived_at FROM workspaces.templates WHERE workspace_id=$1 AND ($2::workspaces.template_kind IS NULL OR kind=$2) AND ($3 OR archived_at IS NULL) AND (NOT $3 OR archived_at IS NOT NULL) ORDER BY name,id

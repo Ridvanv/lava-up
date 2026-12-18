@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT wanted.group_key AS \"group_key!\", wanted.number AS \"number!\", task.id AS task_id\nFROM unnest($2::text[], $3::int[]) AS wanted(group_key, number)\nJOIN workspaces.groups work_group\n     ON work_group.workspace_id = $1 AND work_group.key = wanted.group_key\nJOIN tasks.tasks task ON task.group_id = work_group.id AND task.number = wanted.number\nWHERE tasks.task_is_visible(task.id, $4, $5)\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "group_key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "number!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "task_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray",
+        "Int4Array",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      false
+    ]
+  },
+  "hash": "626ee9346291cff701d0127d2b2926a077ee342b3a2e6bd708dd2b65a2024559"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE dashboards.dashboards SET archived_at = clock_timestamp() WHERE id = $1\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "32d2111f0c423a40f3425d04b71a78c7a870512fcf87b22a3722f52e25732c7b"
+}

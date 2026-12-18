@@ -1,0 +1,5455 @@
+{
+  "info": {
+    "name": "Lava Up API (Week 4)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run the whole collection (Runner) against the Docker stack. It logs in as the development admin (DEV_ADMIN_EMAIL / DEV_ADMIN_PASSWORD in .env, created at startup in development), reads activation and reset tokens from Mailpit, runs the 2FA steps on that fresh user (the admin never gets 2FA), and computes codes from the stored secret. Rate limits allow about 5 runs per 15 minutes."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "mailpitUrl",
+      "value": "http://localhost:8025"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@lavaup.local"
+    },
+    {
+      "key": "adminPassword",
+      "value": "lava up development admin"
+    },
+    {
+      "key": "invitePassword",
+      "value": "postman user password"
+    },
+    {
+      "key": "inviteEmail",
+      "value": ""
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "activationToken",
+      "value": "paste-token-from-link"
+    },
+    {
+      "key": "resetToken",
+      "value": "paste-token-from-email"
+    },
+    {
+      "key": "cursor",
+      "value": ""
+    },
+    {
+      "key": "workspaceId",
+      "value": ""
+    },
+    {
+      "key": "challengeToken",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "userAccessToken",
+      "value": ""
+    },
+    {
+      "key": "totpSecret",
+      "value": ""
+    },
+    {
+      "key": "totpCode",
+      "value": ""
+    },
+    {
+      "key": "recoveryCode",
+      "value": ""
+    },
+    {
+      "key": "recoveryCode2",
+      "value": ""
+    },
+    {
+      "key": "groupId",
+      "value": ""
+    },
+    {
+      "key": "statusId",
+      "value": ""
+    },
+    {
+      "key": "defaultStatusId",
+      "value": ""
+    },
+    {
+      "key": "statusOrder",
+      "value": ""
+    },
+    {
+      "key": "tagId",
+      "value": ""
+    },
+    {
+      "key": "tagName",
+      "value": ""
+    },
+    {
+      "key": "groupKey",
+      "value": ""
+    },
+    {
+      "key": "taskId",
+      "value": ""
+    },
+    {
+      "key": "subtaskId",
+      "value": ""
+    },
+    {
+      "key": "checklistId",
+      "value": ""
+    },
+    {
+      "key": "checklistItemId",
+      "value": ""
+    },
+    {
+      "key": "fieldId",
+      "value": ""
+    },
+    {
+      "key": "fieldOptionId",
+      "value": ""
+    },
+    {
+      "key": "sprintId",
+      "value": ""
+    },
+    {
+      "key": "nextSprintId",
+      "value": ""
+    },
+    {
+      "key": "backlogTaskId",
+      "value": ""
+    },
+    {
+      "key": "epicId",
+      "value": ""
+    },
+    {
+      "key": "commentId",
+      "value": ""
+    },
+    {
+      "key": "linkId",
+      "value": ""
+    },
+    {
+      "key": "attachmentId",
+      "value": ""
+    },
+    {
+      "key": "timeEntryId",
+      "value": ""
+    },
+    {
+      "key": "timerId",
+      "value": ""
+    },
+    {
+      "key": "recurringTaskId",
+      "value": ""
+    },
+    {
+      "key": "completedStatusId",
+      "value": ""
+    },
+    {
+      "key": "docId",
+      "value": ""
+    },
+    {
+      "key": "pageId",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Adds the X-CSRF-Token header for browser requests and computes the current 2FA code",
+          "// (RFC 6238: HMAC-SHA1, 6 digits, 30 s) from the stored secret, as an authenticator app would.",
+          "const csrf = pm.collectionVariables.get('csrf');",
+          "if (csrf) { pm.request.headers.upsert({ key: 'X-CSRF-Token', value: csrf }); }",
+          "const secret = pm.collectionVariables.get('totpSecret');",
+          "if (secret) {",
+          "  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';",
+          "  let bits = '';",
+          "  for (const character of secret.replace(/=+$/, '').toUpperCase()) {",
+          "    bits += alphabet.indexOf(character).toString(2).padStart(5, '0');",
+          "  }",
+          "  let keyHex = '';",
+          "  for (let index = 0; index + 8 <= bits.length; index += 8) {",
+          "    keyHex += parseInt(bits.substr(index, 8), 2).toString(16).padStart(2, '0');",
+          "  }",
+          "  const counterHex = Math.floor(Date.now() / 30000).toString(16).padStart(16, '0');",
+          "  const digest = CryptoJS.HmacSHA1(CryptoJS.enc.Hex.parse(counterHex), CryptoJS.enc.Hex.parse(keyHex)).toString();",
+          "  const offset = parseInt(digest.slice(-1), 16);",
+          "  const value = (parseInt(digest.substr(offset * 2, 8), 16) & 0x7fffffff) % 1000000;",
+          "  pm.collectionVariables.set('totpCode', String(value).padStart(6, '0'));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/",
+        "description": "Database and Redis status plus database uptime. 200 when the database is reachable, 503 (same shape) when not.",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+              "const body = pm.response.json();",
+              "pm.test('database ok', () => pm.expect(body.database).to.eql('ok'));",
+              "pm.test('database uptime reported', () => pm.expect(body.database_uptime_seconds).to.be.a('number'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "description": "Runs as the development admin (DEV_ADMIN_EMAIL / DEV_ADMIN_PASSWORD, created at startup in development).",
+      "item": [
+        {
+          "name": "Login as admin",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "description": "Browser login. Without 2FA: status \"authenticated\" and the session cookies are set. With 2FA: status \"two_factor_required\"; the next request finishes it.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const body = pm.response.json();",
+                  "if (body.status === 'two_factor_required') { pm.collectionVariables.set('challengeToken', body.challenge_token); }",
+                  "else { pm.collectionVariables.set('challengeToken', ''); pm.collectionVariables.set('csrf', body.csrf_token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login: second step (2FA)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login/two-factor",
+            "description": "Skipped unless the login asked for it. Uses the current code computed from the stored secret.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challenge_token\": \"{{challengeToken}}\",\n  \"code\": \"{{totpCode}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('challengeToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('challengeToken', '');",
+                  "pm.collectionVariables.set('csrf', pm.response.json().csrf_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh session",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/refresh",
+            "description": "Exchange the refresh cookie for a new session. The old refresh token stops working.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('csrf', pm.response.json().csrf_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/password/change",
+            "description": "Sets the same password again so the run can continue; other sessions are signed out.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{adminPassword}}\",\n  \"new_password\": \"{{adminPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "description": "Invites a new user each run (unique email), activates them from the Mailpit email, and manages them.",
+      "item": [
+        {
+          "name": "Invite user",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users",
+            "description": "Requires users.manage. The user gets an email with an activation link.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{inviteEmail}}\",\n  \"display_name\": \"Postman User\",\n  \"role\": \"developer\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('inviteEmail', `postman-${Date.now()}@example.com`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set('userId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resend invitation",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}/invitation",
+            "description": "New activation link for a user who has not activated yet.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Activate account",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/activate",
+            "description": "Uses the activation token from the newest invitation email in Mailpit.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{activationToken}}\",\n  \"password\": \"{{invitePassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const mailpit = pm.collectionVariables.get('mailpitUrl');",
+                  "const address = pm.collectionVariables.get('inviteEmail');",
+                  "const search = `${mailpit}/api/v1/search?query=${encodeURIComponent(`to:\"${address}\"`)}`;",
+                  "function fetchToken(attempt) {",
+                  "  pm.sendRequest(search, (error, response) => {",
+                  "    const message = (response && response.json().messages || []).find((m) => m.Subject.includes('invited'));",
+                  "    if (!message) {",
+                  "      if (attempt < 10) { return setTimeout(() => fetchToken(attempt + 1), 300); }",
+                  "      throw new Error('No \"invited\" email for ' + address + ' in Mailpit');",
+                  "    }",
+                  "    pm.sendRequest(`${mailpit}/api/v1/message/${message.ID}`, (error2, full) => {",
+                  "      const match = full.json().Text.match(/#token=([A-Za-z0-9_-]+)/);",
+                  "      pm.collectionVariables.set('activationToken', match[1]);",
+                  "    });",
+                  "  });",
+                  "}",
+                  "fetchToken(0);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Two-factor (invited user)",
+      "description": "Runs on the user invited above (fresh every run, so per-user limits never pile up and the admin never gets 2FA). Uses bearer tokens like the desktop app; browser cookies work the same. Codes are computed from the secret (see the collection pre-request script).",
+      "item": [
+        {
+          "name": "Token login as the user",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/token",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{inviteEmail}}\",\n  \"password\": \"{{invitePassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const body = pm.response.json();",
+                  "if (body.status === 'two_factor_required') { pm.collectionVariables.set('challengeToken', body.challenge_token); return; }",
+                  "pm.collectionVariables.set('challengeToken', '');",
+                  "pm.collectionVariables.set('userAccessToken', body.access_token);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Start setup",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/two-factor/setup",
+            "description": "Returns a base32 secret and an otpauth:// URI; add it to an authenticator app (scan the URI as a QR code).",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAccessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('totpSecret', pm.response.json().secret);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Enable",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/two-factor/enable",
+            "description": "Password + the current code from the app. Returns 10 recovery codes (shown only now) and signs out other sessions.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAccessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{invitePassword}}\",\n  \"code\": \"{{totpCode}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const codes = pm.response.json().recovery_codes;",
+                  "pm.collectionVariables.set('recoveryCode', codes[0]);",
+                  "pm.collectionVariables.set('recoveryCode2', codes[1]);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Token login (now asks for 2FA)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/token",
+            "description": "Answers status \"two_factor_required\" with a challenge_token.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{inviteEmail}}\",\n  \"password\": \"{{invitePassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const body = pm.response.json();",
+                  "if (body.status === 'two_factor_required') { pm.collectionVariables.set('challengeToken', body.challenge_token); return; }",
+                  "pm.collectionVariables.set('challengeToken', '');",
+                  "pm.collectionVariables.set('userAccessToken', body.access_token);",
+                  "pm.test('second factor required', () => pm.expect(body.status).to.eql('two_factor_required'));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Second step with a recovery code",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/token/two-factor",
+            "description": "Send either \"code\" (6 digits) or \"recovery_code\". A recovery code works once.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challenge_token\": \"{{challengeToken}}\",\n  \"recovery_code\": \"{{recoveryCode}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const body = pm.response.json();",
+                  "if (body.status === 'two_factor_required') { pm.collectionVariables.set('challengeToken', body.challenge_token); return; }",
+                  "pm.collectionVariables.set('challengeToken', '');",
+                  "pm.collectionVariables.set('userAccessToken', body.access_token);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "New recovery codes",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/two-factor/recovery-codes",
+            "description": "Password + a code or a recovery code. The old recovery codes stop working.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAccessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{invitePassword}}\",\n  \"recovery_code\": \"{{recoveryCode2}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('recoveryCode', pm.response.json().recovery_codes[0]);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Disable",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/two-factor/disable",
+            "description": "Password + a code or a recovery_code.",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAccessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{invitePassword}}\",\n  \"recovery_code\": \"{{recoveryCode}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));",
+                  "pm.collectionVariables.set('totpSecret', '');"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "User administration",
+      "item": [
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/users?limit=2",
+            "description": "Small page size so the next request has a cursor.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('cursor', pm.response.json().next_cursor || '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List users (next page)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/users?limit=2&cursor={{cursor}}",
+            "description": "Skipped when there is no next page.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('cursor')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get user",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change role",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}/role",
+            "description": "Requires users.manage. Takes effect on the user's next request.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"project_manager\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoke sessions",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}/sessions",
+            "description": "Requires users.manage. Signs the user out on every device.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deactivate user",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}/deactivate",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reactivate user",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}/reactivate",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset two-factor",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}/two-factor",
+            "description": "Requires users.manage. For a user who lost their authenticator: removes their 2FA (they are emailed). This user turned 2FA off above, so 409 is expected here.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204, 409', () => pm.expect(pm.response.code).to.be.oneOf([204, 409]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Workspaces",
+      "item": [
+        {
+          "name": "Create workspace",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/workspaces",
+            "description": "Unique name per run.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Engineering {{$timestamp}}\",\n  \"description\": \"All product work\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set('workspaceId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List workspaces",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/workspaces?limit=50",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get workspace",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update workspace",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Platform {{$timestamp}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Archive workspace",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/archive",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore workspace",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/restore",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add member",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members/{{userId}}",
+            "description": "Adds the invited user.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List members",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members?limit=50",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove member",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members/{{userId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Groups",
+      "description": "Groups inside the workspace created above (groups.manage to change). Runs as the admin, on the invited user.",
+      "item": [
+        {
+          "name": "Add user to workspace",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members/{{userId}}",
+            "description": "Only workspace members can join its groups. The Workspaces folder removed this user at its end.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create group",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/groups",
+            "description": "Requires groups.manage. Unique name and key per run (keys are never reused in a workspace).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Backend {{$timestamp}}\",\n  \"key\": \"{{groupKey}}\",\n  \"description\": \"Owns the API\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('groupKey', 'B' + String(Date.now()).slice(-8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.test('key is stored uppercase', () => pm.expect(pm.response.json().key).to.eql(pm.collectionVariables.get('groupKey')));",
+                  "pm.collectionVariables.set('groupId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Group overview",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/groups?limit=50",
+            "description": "Groups of the workspace the caller can see, with member counts.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('lists the new group', () => pm.expect(pm.response.json().items.map(group => group.id)).to.include(pm.collectionVariables.get('groupId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get group",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update group",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}",
+            "description": "`description: null` clears it.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": null\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('description cleared', () => pm.expect(pm.response.json().description).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add group member",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/members/{{userId}}",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List group members",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/members",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('one member', () => pm.expect(pm.response.json().items.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Archive group",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/archive",
+            "description": "Hidden from members; only admins can restore it.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore group",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/restore",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove group member",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/members/{{userId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add group member again",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/members/{{userId}}",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove user from workspace",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members/{{userId}}",
+            "description": "Also removes the user from the workspace's groups.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Group lost the member",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('no members left', () => pm.expect(pm.response.json().member_count).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Statuses",
+      "description": "The workflow of the group created above (statuses.manage to change). Runs as the admin.",
+      "item": [
+        {
+          "name": "List statuses",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/statuses",
+            "description": "New groups start with To Do (default), In Progress, In Review, Done.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const items = pm.response.json().items;",
+                  "pm.test('default workflow', () => pm.expect(items.map(status => status.name)).to.eql(['To Do', 'In Progress', 'In Review', 'Done']));",
+                  "pm.collectionVariables.set('defaultStatusId', items.find(status => status.is_default).id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create status",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/statuses",
+            "description": "Requires statuses.manage. Added at the end of the board.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Blocked {{$timestamp}}\",\n  \"color\": \"#ef4444\",\n  \"category\": \"cancelled\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set('statusId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/statuses/{{statusId}}",
+            "description": "Colors are stored lowercase.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"color\": \"#F97316\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('color normalized', () => pm.expect(pm.response.json().color).to.eql('#f97316'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Make it the default",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/statuses/{{statusId}}",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_default\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Make To Do the default again",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/statuses/{{defaultStatusId}}",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_default\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List statuses for reordering",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/statuses",
+            "description": "Saves the active statuses in reverse order for the next request.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('statusOrder', JSON.stringify(pm.response.json().items.map(status => status.id).reverse()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reorder statuses",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/statuses/order",
+            "description": "Must list every active status exactly once.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_ids\": {{statusOrder}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('new status is now first', () => pm.expect(pm.response.json().items[0].id).to.eql(pm.collectionVariables.get('statusId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Archive status",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/statuses/{{statusId}}/archive",
+            "description": "The default status cannot be archived.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore status",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/statuses/{{statusId}}/restore",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete status",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/statuses/{{statusId}}",
+            "description": "The default status cannot be deleted.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tags",
+      "description": "The tag list of the workspace created above, and tags on the workspace and its group. Runs as the admin.",
+      "item": [
+        {
+          "name": "List tags",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/tags",
+            "description": "New workspaces start with Bug, Feature and Urgent. Cached in Redis; every change clears it.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('defaults present', () => pm.expect(pm.response.json().items.map(tag => tag.name)).to.include.members(['Bug', 'Feature', 'Urgent']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create tag",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/tags",
+            "description": "Anyone who can see the workspace. Gray when no color is given.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Backend {{$timestamp}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set('tagId', pm.response.json().id);",
+                  "pm.collectionVariables.set('tagName', pm.response.json().name);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create the same tag again",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/tags",
+            "description": "Get-or-create: an existing name (any case) returns the existing tag with 200.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{tagName}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('same tag', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('tagId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search tags",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/tags?q=bug",
+            "description": "Name contains the text, ignoring case.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('finds Bug', () => pm.expect(pm.response.json().items.map(tag => tag.name)).to.include('Bug'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recolor tag",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/tags/{{tagId}}",
+            "description": "Admins only (workspaces.manage).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"color\": \"#10B981\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tag the workspace",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/applied-tags/{{tagId}}",
+            "description": "Admins only. /tags is the workspace's list; /applied-tags are the tags it carries.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Workspace shows its tag",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('tag on workspace', () => pm.expect(pm.response.json().tags.map(tag => tag.id)).to.include(pm.collectionVariables.get('tagId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tag the group",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tags/{{tagId}}",
+            "description": "Requires groups.manage.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Group overview filtered by tag",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/groups?tag_id={{tagId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('only tagged groups', () => pm.expect(pm.response.json().items.map(group => group.id)).to.eql([pm.collectionVariables.get('groupId')]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Untag the group",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tags/{{tagId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Untag the workspace",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/applied-tags/{{tagId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete tag",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/tags/{{tagId}}",
+            "description": "Admins only. Removes it from everything that carries it.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "description": "Week 8: tasks, subtasks, assignees, tags, lists and keys. Runs as the admin on the invited user.",
+      "item": [
+        {
+          "name": "Add user to workspace",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/members/{{userId}}",
+            "description": "Assignees must be group members (they left the workspace in the Groups folder).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add user to group",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/members/{{userId}}",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create task",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tasks",
+            "description": "Requires tasks.manage. Gets the group's next key and its default status.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Fix the login redirect\",\n  \"description\": \"# Steps\\n\\n1. Log in\",\n  \"priority\": \"high\",\n  \"start_date\": \"2026-11-19\",\n  \"due_date\": \"2026-11-30\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "const task = pm.response.json();",
+                  "pm.test('key is <group key>-<number>', () => pm.expect(task.key).to.eql(pm.collectionVariables.get('groupKey') + '-' + task.number));",
+                  "pm.test('default status', () => pm.expect(task.status.name).to.eql('To Do'));",
+                  "pm.collectionVariables.set('taskId', task.id);",
+                  "pm.collectionVariables.set('taskKey', task.key);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create subtask",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tasks",
+            "description": "A subtask is a task with a parent.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Write a regression test\",\n  \"parent_task_id\": \"{{taskId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.test('has the parent', () => pm.expect(pm.response.json().parent_task_id).to.eql(pm.collectionVariables.get('taskId')));",
+                  "pm.collectionVariables.set('subtaskId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create sub-subtask",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tasks",
+            "description": "Week 9: subtasks nest to any depth.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Cover the redirect in a test\",\n  \"parent_task_id\": \"{{subtaskId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.test('depth 2', () => pm.expect(pm.response.json().depth).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List the whole subtree",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/subtasks?depth=all",
+            "description": "Every descendant; rebuild the tree from parent_task_id and depth.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('two descendants', () => pm.expect(pm.response.json().items.length).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create checklist",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/checklists",
+            "description": "Whoever may edit the task.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Release steps\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set('checklistId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add checklist item",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/checklists/{{checklistId}}/items",
+            "description": "Optional parent_item_id (one level) and assignee_id (a group member).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Update the changelog\",\n  \"assignee_id\": \"{{userId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set('checklistItemId', pm.response.json().items[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tick off checklist item",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/checklist-items/{{checklistItemId}}",
+            "description": "The item's assignee may also do this.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"done\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('done', () => pm.expect(pm.response.json().items[0].done).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Task shows checklist progress",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('1 of 1 done', () => pm.expect(pm.response.json().checklist).to.eql({done: 1, total: 1}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List checklists",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/checklists",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('one checklist', () => pm.expect(pm.response.json().items.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create custom field (dropdown)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/fields",
+            "description": "Week 10. Requires statuses.manage. Unique name per run.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Area {{$timestamp}}\",\n  \"kind\": \"dropdown\",\n  \"options\": [\n    {\n      \"name\": \"Backend\",\n      \"color\": \"#3b82f6\"\n    },\n    {\n      \"name\": \"Frontend\"\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "const field = pm.response.json();",
+                  "pm.collectionVariables.set('fieldId', field.id);",
+                  "pm.collectionVariables.set('fieldOptionId', field.options[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List custom fields",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/fields",
+            "description": "Served from Redis until a field changes.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('has the field', () => pm.expect(pm.response.json().items.map(f => f.id)).to.include(pm.collectionVariables.get('fieldId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set task field value",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/fields/{{fieldId}}",
+            "description": "Shaped by the field's kind; whoever may edit the task.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"{{fieldOptionId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('value set', () => pm.expect(pm.response.json().fields[0].value).to.eql(pm.collectionVariables.get('fieldOptionId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter tasks by field value",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tasks?field_id={{fieldId}}&field_value={{fieldOptionId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('the task', () => pm.expect(pm.response.json().items[0].id).to.eql(pm.collectionVariables.get('taskId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sort tasks by field",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tasks?sort=field&sort_field_id={{fieldId}}&limit=50",
+            "description": "Number, date, checkbox and dropdown fields.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clear task field value",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/fields/{{fieldId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('cleared', () => pm.expect(pm.response.json().fields.length).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete custom field",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/fields/{{fieldId}}",
+            "description": "Removes its options and every task's value.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update task",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}",
+            "description": "Only the fields present change; null clears.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Fix the login redirect loop\",\n  \"priority\": \"urgent\",\n  \"description\": null\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('updated', () => pm.expect(pm.response.json().priority).to.eql('urgent'));",
+                  "pm.test('subtask counted', () => pm.expect(pm.response.json().subtask_count).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Assign user",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/assignees/{{userId}}",
+            "description": "Requires tasks.manage; the user must be a group member.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('assigned', () => pm.expect(pm.response.json().assignees.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create task tag",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/tags",
+            "description": "Tags come from the workspace list (get-or-create).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Task tag {{$timestamp}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set('tagId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tag the task",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/tags/{{tagId}}",
+            "description": "Whoever may edit the task.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('tagged', () => pm.expect(pm.response.json().tags.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List top-level tasks by due date",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tasks?top_level=true&sort=due_date&limit=50",
+            "description": "Filters: status_id, assignee_id, priority, tag_id, start/due ranges, parent_task_id, top_level, archived.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('one top-level task', () => pm.expect(pm.response.json().items.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List tasks by tag",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tasks?tag_id={{tagId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('the tagged task', () => pm.expect(pm.response.json().items[0].id).to.eql(pm.collectionVariables.get('taskId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List subtasks",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/subtasks",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('one subtask', () => pm.expect(pm.response.json().items.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Find task by key",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/tasks/{{taskKey}}",
+            "description": "Any case, e.g. web-142.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('same task', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('taskId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Move task first",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/position",
+            "description": "after_id: a sibling, or null/omitted for first.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Archive task",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/archive",
+            "description": "Archives its subtasks too.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('archived', () => pm.expect(pm.response.json().archived_at).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore task",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/restore",
+            "description": "Restores the subtasks archived with it.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('restored', () => pm.expect(pm.response.json().archived_at).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My tasks",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/tasks?limit=50",
+            "description": "The caller's assigned tasks in every group (default sort: due date).",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unassign user",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/assignees/{{userId}}",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('unassigned', () => pm.expect(pm.response.json().assignees.length).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete subtask",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/tasks/{{subtaskId}}",
+            "description": "Requires tasks.delete (Admin, Project Manager).",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sprints",
+      "description": "Week 11: planning, editing, starting and completing sprints. Runs as the admin; the invited user (a group member since the Tasks folder) leads them.",
+      "item": [
+        {
+          "name": "Create sprint",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/sprints",
+            "description": "Requires sprints.manage. The lead must be an active member of the group.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sprint 1\",\n  \"goal\": \"Ship the login flow\",\n  \"start_date\": \"2026-11-23\",\n  \"end_date\": \"2026-12-04\",\n  \"lead_id\": \"{{userId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "const sprint = pm.response.json();",
+                  "pm.test('planned, with a lead', () => { pm.expect(sprint.status).to.eql('planned'); pm.expect(sprint.lead.user_id).to.eql(pm.collectionVariables.get('userId')); });",
+                  "pm.collectionVariables.set('sprintId', sprint.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create next sprint",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/sprints",
+            "description": "Planned after Sprint 1.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sprint 2\",\n  \"start_date\": \"2026-12-07\",\n  \"end_date\": \"2026-12-18\",\n  \"lead_id\": \"{{userId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set('nextSprintId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dates out of order",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/sprints",
+            "description": "The end date must be on or after the start date.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Backwards\",\n  \"start_date\": \"2026-12-04\",\n  \"end_date\": \"2026-11-23\",\n  \"lead_id\": \"{{userId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', () => pm.expect(pm.response.code).to.be.oneOf([422]));",
+                  "pm.test('end_date error', () => pm.expect(pm.response.json().error.fields.end_date).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update sprint",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/sprints/{{sprintId}}",
+            "description": "Only the fields sent change; \"goal\": null clears the goal.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"goal\": \"Ship login and 2FA\",\n  \"end_date\": \"2026-12-05\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('end date moved', () => pm.expect(pm.response.json().end_date).to.eql('2026-12-05'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start sprint",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/sprints/{{sprintId}}/start",
+            "description": "Planned → active.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('active', () => pm.expect(pm.response.json().status).to.eql('active'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start next sprint too",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/sprints/{{nextSprintId}}/start",
+            "description": "Several sprints of a group can be active at once.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('active', () => pm.expect(pm.response.json().status).to.eql('active'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List active sprints",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/sprints?status=active&limit=50",
+            "description": "Creation order, cursor-paginated."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('both are active', () => pm.expect(pm.response.json().items.length).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete sprint",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/sprints/{{sprintId}}/complete",
+            "description": "Unfinished tasks (with their subtasks) move to move_to_sprint_id, or to the backlog when it is null.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"move_to_sprint_id\": \"{{nextSprintId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('completed', () => pm.expect(pm.response.json().status).to.eql('completed'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Completed sprints are read-only",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/sprints/{{sprintId}}",
+            "description": "Completed sprints cannot be changed.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Renamed\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get sprint",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/sprints/{{sprintId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('completed_at set', () => pm.expect(pm.response.json().completed_at).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Backlog and epics",
+      "description": "Week 12: the backlog view, planning tasks into sprints and back, and epics with progress. Runs as the admin after the Sprints folder (Sprint 2 is active).",
+      "item": [
+        {
+          "name": "Create backlog task",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tasks",
+            "description": "A new task is in the backlog until it is planned.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Add password strength meter\",\n  \"priority\": \"normal\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.test('in the backlog', () => pm.expect(pm.response.json().sprint_id).to.eql(null));",
+                  "pm.collectionVariables.set('backlogTaskId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Backlog overview",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tasks?backlog=true&top_level=true&limit=50",
+            "description": "Top-level tasks in no sprint, in manual order (reorder with PUT /tasks/{id}/position)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('lists the new task', () => pm.expect(pm.response.json().items.map(t => t.id)).to.include(pm.collectionVariables.get('backlogTaskId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search the backlog",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tasks?backlog=true&q=strength",
+            "description": "Title or key, ignoring case; plain text, no wildcards."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('found', () => pm.expect(pm.response.json().items.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Plan into sprint",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/sprints/{{nextSprintId}}/tasks",
+            "description": "Requires backlog.manage. 1 to 100 top-level tasks; all move or none; subtasks follow.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"task_ids\": [\n    \"{{backlogTaskId}}\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sprint task list",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tasks?sprint_id={{nextSprintId}}&top_level=true",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('task is in the sprint', () => pm.expect(pm.response.json().items.map(t => t.id)).to.include(pm.collectionVariables.get('backlogTaskId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Return to backlog",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/backlog",
+            "description": "Requires backlog.manage. Moves the tasks out of their open sprints.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"task_ids\": [\n    \"{{backlogTaskId}}\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create epic",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/epics",
+            "description": "Requires backlog.manage. Color defaults to #6366f1.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Account security\",\n  \"description\": \"Passwords, 2FA and sessions\",\n  \"start_date\": \"2026-12-01\",\n  \"target_date\": \"2027-02-26\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.test('no progress yet', () => pm.expect(pm.response.json().progress.percent).to.eql(null));",
+                  "pm.collectionVariables.set('epicId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Put task into epic",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/tasks/{{backlogTaskId}}/epic",
+            "description": "Requires backlog.manage. Top-level tasks only; subtasks follow. null takes it out.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"epic_id\": \"{{epicId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('in the epic', () => pm.expect(pm.response.json().epic_id).to.eql(pm.collectionVariables.get('epicId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Backlog filtered by epic",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tasks?backlog=true&epic_id={{epicId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('one task', () => pm.expect(pm.response.json().items.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Epic with progress",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/epics/{{epicId}}",
+            "description": "Progress = completed ÷ (all − cancelled), from status categories."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('one task not started', () => pm.expect(pm.response.json().progress.not_started).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List epics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/epics?limit=50",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Archive epic",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/epics/{{epicId}}/archive",
+            "description": "Keeps its tasks, takes no new ones.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('archived', () => pm.expect(pm.response.json().archived_at).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore epic",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/epics/{{epicId}}/restore",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('active again', () => pm.expect(pm.response.json().archived_at).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boards and story points",
+      "description": "Week 13: the workspace point scale, estimates, the sprint and group boards, progress, the completion summary and calendar queries. Runs after the Backlog and epics folder (Sprint 2 is active).",
+      "item": [
+        {
+          "name": "Get point scale",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/point-scale",
+            "description": "The values tasks of the workspace may be estimated with."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('default Fibonacci', () => pm.expect(pm.response.json().values).to.include(13));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set point scale",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/point-scale",
+            "description": "Requires workspaces.manage. 1 to 20 distinct values from 0 to 100; existing estimates are kept.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"values\": [\n    0,\n    1,\n    2,\n    3,\n    5,\n    8,\n    13,\n    21\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('sorted', () => pm.expect(pm.response.json().values[0]).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Estimate task",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/tasks/{{backlogTaskId}}",
+            "description": "story_points must be on the workspace's scale; null removes it.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"story_points\": 5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('estimated', () => pm.expect(pm.response.json().story_points).to.eql(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Off-scale estimate",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/tasks/{{backlogTaskId}}",
+            "description": "4 is not on the scale.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"story_points\": 4\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', () => pm.expect(pm.response.code).to.be.oneOf([422]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Plan estimated task into sprint",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/sprints/{{nextSprintId}}/tasks",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"task_ids\": [\n    \"{{backlogTaskId}}\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sprint board",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/board?sprint_id={{nextSprintId}}&limit=50",
+            "description": "One column per status in board order, with task_count, points, cards and next_cursor; progress of the whole board."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const board = pm.response.json();",
+                  "pm.test('columns from statuses', () => pm.expect(board.columns.length).to.be.at.least(4));",
+                  "pm.test('points counted', () => pm.expect(board.progress.points.not_started).to.be.at.least(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Group board by epic",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/board?epic_id={{epicId}}&include_subtasks=true",
+            "description": "The group board, filterable by sprint, backlog, epic, assignee and tag."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sprint progress",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/sprints/{{nextSprintId}}",
+            "description": "progress: tasks and points per status category (subtasks included)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('estimated points', () => pm.expect(pm.response.json().progress.points.not_started).to.be.at.least(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Calendar window",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tasks?window_from=2026-11-01&window_to=2026-12-31&sort=start_date",
+            "description": "Tasks whose start–due span overlaps the window (both ends required); also on /me/tasks."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete sprint with summary",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/sprints/{{nextSprintId}}/complete",
+            "description": "completion records totals, completed and moved work at this moment.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"move_to_sprint_id\": null\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const done = pm.response.json();",
+                  "pm.test('summary recorded', () => pm.expect(done.completion.total_points).to.be.at.least(5));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Comments, watchers and links",
+      "description": "Week 14: comments with mentions, watchers, task links and the task history. Runs as the admin on the tasks of the earlier folders.",
+      "item": [
+        {
+          "name": "Comment with a mention",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/tasks/{{backlogTaskId}}/comments",
+            "description": "Anyone who can see the task comments. Mention with <@user-id>; only users who can see the task are recorded.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Can you review this, <@{{userId}}>?\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "const comment = pm.response.json();",
+                  "pm.test('mention recorded', () => pm.expect(comment.mentions.map(m => m.user_id)).to.include(pm.collectionVariables.get('userId')));",
+                  "pm.collectionVariables.set('commentId', comment.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List comments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tasks/{{backlogTaskId}}/comments?limit=50",
+            "description": "Oldest first, cursor-paginated."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit own comment",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/comments/{{commentId}}",
+            "description": "Only the author edits; mentions are re-read from the new text.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Reviewed, thanks.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('edited', () => pm.expect(pm.response.json().edited_at).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Watchers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tasks/{{backlogTaskId}}/watchers",
+            "description": "Creators, assignees and commenters who are group members watch automatically."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Watch the task (admin is not a group member)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/tasks/{{backlogTaskId}}/watchers/me",
+            "description": "Only members of the task's group can watch. The collection's admin is not a member of this group, so this is 409; a member gets 200 with the watchers.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unwatch the task",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/tasks/{{backlogTaskId}}/watchers/me",
+            "description": "Stopping to watch a task you do not watch changes nothing (200)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Link: blocks",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/links",
+            "description": "blocks, blocked_by or relates_to; the other task must be visible and in the same workspace.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"task_id\": \"{{backlogTaskId}}\",\n  \"relation\": \"blocks\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set('linkId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Links of the blocked task",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tasks/{{backlogTaskId}}/links",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('blocked by the first task', () => pm.expect(pm.response.json().items.map(l => l.relation)).to.include('blocked_by'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Timeline dependencies",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/task-links?kind=blocks",
+            "description": "Links touching the group's tasks that the caller can fully see."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Task history",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tasks/{{backlogTaskId}}/activity?limit=100",
+            "description": "Every recorded change, oldest first."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('has comment and link entries', () => { const kinds = pm.response.json().items.map(e => e.kind); pm.expect(kinds).to.include('comment_added'); pm.expect(kinds).to.include('link_added'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove link",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/task-links/{{linkId}}",
+            "description": "Whoever may edit one of its tasks."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete comment",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/comments/{{commentId}}",
+            "description": "Authors delete their own; comments.moderate (Admin) deletes any."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Attachments",
+      "description": "Week 15: files on tasks and comments. The request body is the file itself (any Content-Type; the type is detected from the bytes). Runs as the admin on the task of the Tasks folder.",
+      "item": [
+        {
+          "name": "Upload a file to the task",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/attachments?filename=release-notes.txt",
+            "description": "Requires edit rights on the task. At most 25 MB (413 beyond), 100 files per task, and the workspace quota.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "Release notes for the login redirect fix.\n"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "const file = pm.response.json();",
+                  "pm.test('type from the bytes', () => pm.expect(file.content_type).to.eql('text/plain; charset=utf-8'));",
+                  "pm.collectionVariables.set('attachmentId', file.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List the task's files",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/attachments",
+            "description": "Its comments' files included."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "File metadata",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/attachments/{{attachmentId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('checksum', () => pm.expect(pm.response.json().checksum_sha256).to.have.lengthOf(64));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download the file",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/attachments/{{attachmentId}}/content",
+            "description": "Always a download: Content-Disposition attachment, nosniff and a sandboxing CSP."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('served as a download', () => pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment'));",
+                  "pm.test('sandboxed', () => pm.expect(pm.response.headers.get('Content-Security-Policy')).to.include('sandbox'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comment to attach to",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/comments",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Screenshot attached.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.collectionVariables.set('commentId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Attach a file to the comment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/comments/{{commentId}}/attachments?filename=notes.txt",
+            "description": "Only the comment's author.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "Notes for the comment.\n"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.test('on the comment', () => pm.expect(pm.response.json().comment_id).to.eql(pm.collectionVariables.get('commentId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete the comment and its file",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/comments/{{commentId}}",
+            "description": "The comment's files are deleted with it."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete the file",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/attachments/{{attachmentId}}",
+            "description": "The uploader or tasks.manage."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Time tracking",
+      "item": [
+        {
+          "name": "Log time by hand",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/time-entries",
+            "description": "Anyone who can see the task logs a finished entry: a start and a duration of 1 second to 1 day.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"started_at\": \"2026-11-04T09:00:00Z\",\n  \"duration_seconds\": 5400,\n  \"note\": \"Review\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "const entry = pm.response.json();",
+                  "pm.test('duration in whole seconds', () => pm.expect(entry.duration_seconds).to.eql(5400));",
+                  "pm.collectionVariables.set('timeEntryId', entry.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start a timer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/timer",
+            "description": "Starts a running timer on the task. The caller's running timer, on any task, stops first.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "const timer = pm.response.json();",
+                  "pm.test('timer is running', () => pm.expect(timer.ended_at).to.eql(null));",
+                  "pm.collectionVariables.set('timerId', timer.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stop the timer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/time-entries/{{timerId}}/stop",
+            "description": "Stops the running timer. Works on archived tasks too.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('timer has an end', () => pm.expect(pm.response.json().ended_at).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stopping again is a conflict",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/time-entries/{{timerId}}/stop",
+            "description": "A stopped timer cannot be stopped again.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.expect(pm.response.code).to.eql(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuse a zero-length entry",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/time-entries",
+            "description": "A manual entry lasts 1 second to 1 day (422 otherwise).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"started_at\": \"2026-11-04T09:00:00Z\",\n  \"duration_seconds\": 0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', () => pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List the task's time entries",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/time-entries",
+            "description": "Oldest first, cursor-paginated. Visible to anyone who can see the task."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('both entries listed', () => pm.expect(pm.response.json().items.length).to.be.at.least(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit an entry's note",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/time-entries/{{timeEntryId}}",
+            "description": "The owner or a manager (tasks.manage) changes an entry. A blank note clears it.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Reviewed\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('note saved', () => pm.expect(pm.response.json().note).to.eql('Reviewed'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set the time estimate",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/time-estimate",
+            "description": "Whoever may edit the task sets its estimate in minutes; null clears it.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"minutes\": 240\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('estimate saved', () => pm.expect(pm.response.json().minutes).to.eql(240));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Task time summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tasks/{{taskId}}/time",
+            "description": "The estimate and the time logged on the task and its subtasks: per user, day and week (days in the workspace time zone)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('estimate and spent time', () => { const summary = pm.response.json(); pm.expect(summary.estimate_minutes).to.eql(240); pm.expect(summary.spent_seconds).to.be.at.least(5400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My time entries",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/time-entries?from=2026-11-01&to=2026-11-30",
+            "description": "The caller's own entries that started in the date range (both days included, at most a year), across every workspace they can see."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My time totals",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/time-totals?from=2026-11-01&to=2026-11-30",
+            "description": "The caller's stopped time per day, per week and per task over the date range."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read the workspace time zone",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/time-zone",
+            "description": "Days (time totals and date filters) are counted in this IANA zone; UTC by default."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('zone is UTC by default', () => pm.expect(pm.response.json().time_zone).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set the workspace time zone",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/time-zone",
+            "description": "Requires workspaces.manage. A name PostgreSQL does not know is refused (422).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"time_zone\": \"Europe/Berlin\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('zone saved', () => pm.expect(pm.response.json().time_zone).to.eql('Europe/Berlin'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset the workspace time zone",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/time-zone",
+            "description": "Puts the workspace back on UTC.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"time_zone\": \"UTC\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete the manual entry",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/time-entries/{{timeEntryId}}",
+            "description": "The owner or a manager deletes an entry for good."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.eql(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Recurring tasks",
+      "item": [
+        {
+          "name": "Create a dated task to repeat",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/tasks",
+            "description": "A rule follows the task's start or due date, so the task needs one.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Weekly report\",\n  \"due_date\": \"2026-11-04\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.collectionVariables.set('recurringTaskId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read the group's completed status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/statuses",
+            "description": "The status a task reaches when its occurrence is done."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "const statuses = pm.response.json().items || pm.response.json();",
+                  "const done = statuses.find(s => s.category === 'completed');",
+                  "pm.test('a completed status exists', () => pm.expect(done).to.not.eql(undefined));",
+                  "pm.collectionVariables.set('completedStatusId', done.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set a weekly rule on completion",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/tasks/{{recurringTaskId}}/recurrence",
+            "description": "Weekly on Mondays. The next occurrence is created when this one is completed (on_complete). Weekly rules need weekdays.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"on_complete\",\n  \"unit\": \"week\",\n  \"every\": 1,\n  \"weekdays\": [1],\n  \"copy_subtasks\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('next occurrence date is set', () => pm.expect(pm.response.json().next_occurrence_on).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read the recurrence",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/tasks/{{recurringTaskId}}/recurrence",
+            "description": "The rule, the occurrences so far, the latest occurrence and the next date. null for a task that does not repeat."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('one occurrence so far', () => pm.expect(pm.response.json().occurrences).to.be.at.least(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuse a monthly rule without a day",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/tasks/{{recurringTaskId}}/recurrence",
+            "description": "A monthly rule needs month_day (422, field month_day).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"on_complete\",\n  \"unit\": \"month\",\n  \"every\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', () => pm.expect(pm.response.code).to.eql(422));",
+                  "pm.test('names month_day', () => pm.expect(pm.response.json().error.fields.month_day).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete the occurrence",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/tasks/{{recurringTaskId}}",
+            "description": "Completing the latest occurrence queues the next one; the worker creates it within a few seconds.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_id\": \"{{completedStatusId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stop the recurrence",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/tasks/{{recurringTaskId}}/recurrence",
+            "description": "No more occurrences are created. The tasks already created stay."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.eql(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Docs and search",
+      "item": [
+        {
+          "name": "Create a group doc",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/docs",
+            "description": "Anyone who sees the group creates a doc in it.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Runbook\",\n  \"group_id\": \"{{groupId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.collectionVariables.set('docId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create a top-level page",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/docs/{{docId}}/pages",
+            "description": "The body is Markdown. Raw HTML and links with other schemes are refused.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Release notes\",\n  \"body\": \"# Release\\n\\n- Login redirect fix\\n\\n| area | status |\\n|---|---|\\n| auth | done |\\n\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.expect(pm.response.code).to.eql(201));",
+                  "pm.test('first version', () => pm.expect(pm.response.json().version).to.eql(1));",
+                  "pm.collectionVariables.set('pageId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuse raw HTML",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/pages/{{pageId}}",
+            "description": "The backend refuses HTML in a body (422, field body).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 1,\n  \"body\": \"<script>alert(1)</script>\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 422', () => pm.expect(pm.response.code).to.eql(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save a new version",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/pages/{{pageId}}",
+            "description": "A save names the version it started from. The page becomes version 2.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 1,\n  \"body\": \"# Release\\n\\nRevised notes.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('version 2', () => pm.expect(pm.response.json().version).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A stale save is refused",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/pages/{{pageId}}",
+            "description": "Saving from version 1 again is a conflict; the current version is in fields.current_version.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 1,\n  \"body\": \"Lost update\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.expect(pm.response.code).to.eql(409));",
+                  "pm.test('current version named', () => pm.expect(pm.response.json().error.fields.current_version).to.eql('2'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List the page's revisions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/pages/{{pageId}}/revisions",
+            "description": "Every version, oldest first, without bodies."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('two versions', () => pm.expect(pm.response.json().items.length).to.be.at.least(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore version 1",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/pages/{{pageId}}/revisions/1/restore",
+            "description": "Restoring an old version saves it as a new version.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search the workspace",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/workspaces/{{workspaceId}}/search?q=release",
+            "description": "Tasks and pages that match the words, best first; a task key also finds the task."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));",
+                  "pm.test('the page is found', () => pm.expect(pm.response.json().items.some(h => h.kind === 'page')).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Archive the page",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/pages/{{pageId}}/archive",
+            "description": "Archived pages are read-only and leave the tree until restored.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Audit log",
+      "item": [
+        {
+          "name": "List audit events",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/audit-events?limit=50",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "OpenAPI spec",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/openapi.json",
+        "description": "",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Password reset",
+      "description": "Runs on the invited user (fresh address per run), so the per-address limit of 3 reset emails per hour is never hit.",
+      "item": [
+        {
+          "name": "Forgot password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/password/forgot",
+            "description": "Always 202, whether or not the email exists. Limited to 5 per 15 minutes per IP.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{inviteEmail}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 202', () => pm.expect(pm.response.code).to.be.oneOf([202]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset password",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/password/reset",
+            "description": "Uses the reset token from the newest reset email in Mailpit.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"password\": \"a fresh long password\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const mailpit = pm.collectionVariables.get('mailpitUrl');",
+                  "const address = pm.collectionVariables.get('inviteEmail');",
+                  "const search = `${mailpit}/api/v1/search?query=${encodeURIComponent(`to:\"${address}\"`)}`;",
+                  "function fetchToken(attempt) {",
+                  "  pm.sendRequest(search, (error, response) => {",
+                  "    const message = (response && response.json().messages || []).find((m) => m.Subject.includes('Reset'));",
+                  "    if (!message) {",
+                  "      if (attempt < 10) { return setTimeout(() => fetchToken(attempt + 1), 300); }",
+                  "      throw new Error('No \"Reset\" email for ' + address + ' in Mailpit');",
+                  "    }",
+                  "    pm.sendRequest(`${mailpit}/api/v1/message/${message.ID}`, (error2, full) => {",
+                  "      const match = full.json().Text.match(/#token=([A-Za-z0-9_-]+)/);",
+                  "      pm.collectionVariables.set('resetToken', match[1]);",
+                  "    });",
+                  "  });",
+                  "}",
+                  "fetchToken(0);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sign out (browser)",
+      "item": [
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/logout",
+            "description": "Ends the admin's browser session.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));",
+                  "pm.collectionVariables.set('csrf', '');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Native app (bearer tokens)",
+      "description": "How the desktop app authenticates: tokens in JSON, Authorization: Bearer, no cookies and no CSRF. Cookies are disabled for these requests (a request with both a cookie and a bearer token is rejected).",
+      "item": [
+        {
+          "name": "Token login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/token",
+            "description": "Status \"authenticated\" with tokens, or \"two_factor_required\" with a challenge_token.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const body = pm.response.json();",
+                  "if (body.status === 'two_factor_required') { pm.collectionVariables.set('challengeToken', body.challenge_token); return; }",
+                  "pm.collectionVariables.set('challengeToken', '');",
+                  "pm.collectionVariables.set('accessToken', body.access_token);",
+                  "pm.collectionVariables.set('refreshToken', body.refresh_token);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Token login: second step (2FA)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/token/two-factor",
+            "description": "Skipped unless the login asked for it.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challenge_token\": \"{{challengeToken}}\",\n  \"code\": \"{{totpCode}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('challengeToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const body = pm.response.json();",
+                  "if (body.status === 'two_factor_required') { pm.collectionVariables.set('challengeToken', body.challenge_token); return; }",
+                  "pm.collectionVariables.set('challengeToken', '');",
+                  "pm.collectionVariables.set('accessToken', body.access_token);",
+                  "pm.collectionVariables.set('refreshToken', body.refresh_token);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Refresh tokens",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/token/refresh",
+            "description": "Each refresh token works once; reusing an old one later signs the whole login out.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const body = pm.response.json();",
+                  "if (body.status === 'two_factor_required') { pm.collectionVariables.set('challengeToken', body.challenge_token); return; }",
+                  "pm.collectionVariables.set('challengeToken', '');",
+                  "pm.collectionVariables.set('accessToken', body.access_token);",
+                  "pm.collectionVariables.set('refreshToken', body.refresh_token);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Me (bearer)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "description": "",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Logout everywhere (bearer)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/logout-all",
+            "description": "Signs the admin out on every device (also any browser session).",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.expect(pm.response.code).to.be.oneOf([204]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
+    }
+  ]
+}

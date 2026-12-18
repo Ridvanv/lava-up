@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM workspaces.workspace_members WHERE workspace_id = $1 AND user_id = $2\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5ba0733cdb0a0fdfd97cb0b11bc6dc7731c54077f6bc70e8159d3503c3d2f20e"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO automations.automation_runs\n               (automation_id, task_id, idempotency_key, chain_depth, outcome,\n                started_at, finished_at)\n           VALUES ($1, $2, 'new', 1, 'succeeded',\n                   now() - interval '89 days', now() - interval '89 days' + interval '1 second')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6ea03753fd2ca85d0b66893b83364255fcfa2c2825ca0bf56a343109dcd0a266"
+}

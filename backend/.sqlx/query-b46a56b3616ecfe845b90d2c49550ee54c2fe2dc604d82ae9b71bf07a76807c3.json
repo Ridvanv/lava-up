@@ -1,0 +1,230 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "-- What a person changed lately, newest first, on tasks the viewer can see. Status and\n-- people ids in the details come with their names so clients can write the line.\nSELECT activity.id, activity.kind AS \"kind: ActivityKind\", activity.occurred_at, activity.details,\n       task.id AS task_id, work_group.key || '-' || task.number AS \"task_key!\", task.title AS task_title,\n       task.parent_task_id IS NOT NULL AS \"is_subtask!\",\n       work_group.name AS list_name, space.name AS space_name,\n       from_status.name AS \"from_status_name?\", from_status.color AS \"from_status_color?\",\n       to_status.name AS \"to_status_name?\", to_status.color AS \"to_status_color?\",\n       other.display_name AS \"person_name?\"\nFROM tasks.task_activity activity\nJOIN tasks.tasks task ON task.id = activity.task_id AND task.archived_at IS NULL\nJOIN workspaces.groups work_group ON work_group.id = task.group_id AND work_group.archived_at IS NULL\nJOIN workspaces.workspaces space ON space.id = task.workspace_id AND space.archived_at IS NULL\nLEFT JOIN workspaces.statuses from_status\n       ON activity.kind = 'status_changed' AND from_status.id::text = activity.details->>'from'\nLEFT JOIN workspaces.statuses to_status\n       ON activity.kind = 'status_changed' AND to_status.id::text = activity.details->>'to'\nLEFT JOIN auth.users other ON other.id::text = activity.details->>'user_id'\nWHERE activity.actor_id = $1\n  AND activity.chain_depth = 0\n  AND ($3 OR EXISTS (SELECT 1 FROM workspaces.group_members member\n                     WHERE member.group_id = task.group_id AND member.user_id = $4))\n  AND ($5::uuid IS NULL OR activity.id < $5)\nORDER BY activity.id DESC\nLIMIT $2\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_activity",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind: ActivityKind",
+        "type_info": {
+          "Custom": {
+            "name": "tasks.task_activity_kind",
+            "kind": {
+              "Enum": [
+                "created",
+                "status_changed",
+                "assignee_added",
+                "assignee_removed",
+                "priority_changed",
+                "start_date_changed",
+                "due_date_changed",
+                "due_date_reached",
+                "parent_changed",
+                "archived",
+                "restored",
+                "checklist_item_completed",
+                "checklist_item_reopened",
+                "field_changed",
+                "sprint_changed",
+                "epic_changed",
+                "story_points_changed",
+                "title_changed",
+                "description_changed",
+                "tag_added",
+                "tag_removed",
+                "comment_added",
+                "comment_edited",
+                "comment_deleted",
+                "link_added",
+                "link_removed",
+                "attachment_added",
+                "attachment_removed",
+                "branch_linked",
+                "branch_unlinked",
+                "github_commit_linked",
+                "github_pr_linked"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "tasks.task_activity",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "occurred_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_activity",
+            "name": "occurred_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "details",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "tasks.task_activity",
+            "name": "details"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "task_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "task_key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "task_title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tasks.tasks",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "is_subtask!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "list_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.groups",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "space_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.workspaces",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "from_status_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "from_status_color?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "color"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "to_status_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "to_status_color?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces.statuses",
+            "name": "color"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "person_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "display_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Bool",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b46a56b3616ecfe845b90d2c49550ee54c2fe2dc604d82ae9b71bf07a76807c3"
+}

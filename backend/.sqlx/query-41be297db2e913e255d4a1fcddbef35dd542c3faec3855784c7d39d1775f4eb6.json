@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.id\nFROM auth.users u\nWHERE u.id = ANY($1::uuid[])\n  AND (EXISTS (SELECT 1 FROM workspaces.workspace_members wm WHERE wm.workspace_id = $2 AND wm.user_id = u.id)\n       OR EXISTS (SELECT 1 FROM workspaces.group_members gm JOIN workspaces.groups g ON g.id = gm.group_id WHERE g.workspace_id = $2 AND gm.user_id = u.id))\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "41be297db2e913e255d4a1fcddbef35dd542c3faec3855784c7d39d1775f4eb6"
+}

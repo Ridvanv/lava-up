@@ -1,0 +1,73 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH deadline AS (SELECT COALESCE($9::timestamptz, now() + $10::interval) AS family_end)\nINSERT INTO auth.sessions (family_id, user_id, token_hash, csrf_token_hash, refresh_token_hash,\n                      ip_address, user_agent, expires_at, refresh_expires_at,\n                      family_expires_at, client)\nSELECT $1, $2, $3, $4, $5, $6, $7,\n       LEAST(now() + $8::interval, family_end),\n       LEAST(now() + $11::interval, family_end),\n       family_end, $12\nFROM deadline\nRETURNING id, expires_at, refresh_expires_at\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "refresh_expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "auth.sessions",
+            "name": "refresh_expires_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bytea",
+        "Bytea",
+        "Bytea",
+        "Inet",
+        "Text",
+        "Interval",
+        "Timestamptz",
+        "Interval",
+        "Interval",
+        {
+          "Custom": {
+            "name": "auth.session_client",
+            "kind": {
+              "Enum": [
+                "web",
+                "native"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2de3554ea03512d44f9030c2d51c3be76879426ff1a8998802f4aaa074097326"
+}

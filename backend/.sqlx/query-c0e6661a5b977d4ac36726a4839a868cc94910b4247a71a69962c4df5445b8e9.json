@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE moving AS (\n    SELECT id FROM tasks.tasks WHERE id = ANY($2)\n    UNION ALL\n    SELECT child.id FROM tasks.tasks child JOIN moving ON child.parent_task_id = moving.id\n),\ncounted AS (\n    SELECT task.story_points, status.category,\n           task.id IN (SELECT id FROM moving) AS moves\n    FROM tasks.tasks task JOIN workspaces.statuses status ON status.id = task.status_id\n    WHERE task.sprint_id = $1 AND task.archived_at IS NULL\n)\nINSERT INTO tasks.sprint_completions (\n    sprint_id, total_tasks, completed_tasks, cancelled_tasks, total_points,\n    completed_points, moved_tasks, moved_points, moved_to_sprint_id, completed_by)\nSELECT $1, count(*),\n       count(*) FILTER (WHERE category = 'completed' AND NOT moves),\n       count(*) FILTER (WHERE category = 'cancelled' AND NOT moves),\n       coalesce(sum(story_points), 0),\n       coalesce(sum(story_points) FILTER (WHERE category = 'completed' AND NOT moves), 0),\n       count(*) FILTER (WHERE moves),\n       coalesce(sum(story_points) FILTER (WHERE moves), 0),\n       $3, $4\nFROM counted\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c0e6661a5b977d4ac36726a4839a868cc94910b4247a71a69962c4df5445b8e9"
+}

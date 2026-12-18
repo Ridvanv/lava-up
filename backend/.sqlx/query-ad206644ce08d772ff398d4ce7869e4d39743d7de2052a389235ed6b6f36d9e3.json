@@ -1,0 +1,152 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO automations.automation_runs\n    (automation_id, task_id, source_activity_id, idempotency_key,\n     chain_depth, outcome, error)\nVALUES ($1, $2, $3, $4, $5, $6, $7)\nON CONFLICT (automation_id, idempotency_key) DO NOTHING\nRETURNING id, automation_id, task_id, source_activity_id, chain_depth,\n          outcome AS \"outcome: RunOutcome\", error, started_at, finished_at\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "automations.automation_runs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "automation_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "automations.automation_runs",
+            "name": "automation_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "task_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "automations.automation_runs",
+            "name": "task_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "source_activity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "automations.automation_runs",
+            "name": "source_activity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "chain_depth",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "automations.automation_runs",
+            "name": "chain_depth"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "outcome: RunOutcome",
+        "type_info": {
+          "Custom": {
+            "name": "automations.automation_outcome",
+            "kind": {
+              "Enum": [
+                "succeeded",
+                "failed",
+                "skipped"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "automations.automation_runs",
+            "name": "outcome"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "error",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "automations.automation_runs",
+            "name": "error"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "started_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "automations.automation_runs",
+            "name": "started_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "finished_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "automations.automation_runs",
+            "name": "finished_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int4",
+        {
+          "Custom": {
+            "name": "automations.automation_outcome",
+            "kind": {
+              "Enum": [
+                "succeeded",
+                "failed",
+                "skipped"
+              ]
+            }
+          }
+        },
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "ad206644ce08d772ff398d4ce7869e4d39743d7de2052a389235ed6b6f36d9e3"
+}

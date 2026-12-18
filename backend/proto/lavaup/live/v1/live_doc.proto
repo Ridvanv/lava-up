@@ -1,0 +1,96 @@
+syntax = "proto3";
+package lavaup.live.v1;
+
+// Opens one editor connection on a page.
+message DocSubscribeRequest {
+  // Page to co-edit.
+  string page_id = 1;
+  // Client-generated id of this editor connection, as a UUID.
+  string connection_id = 2;
+}
+
+// The starting point for subsequent sync calls.
+message DocSubscribeResponse {
+  // Last stored update sequence for the page.
+  uint64 sequence = 1;
+  // Encoded state vector of the stored document.
+  bytes state_vector = 2;
+}
+
+// Requests every stored update the client's state vector is missing.
+message DocSyncRequest {
+  // Page to catch up on.
+  string page_id = 1;
+  // Client-generated id of this editor connection, as a UUID.
+  string connection_id = 2;
+  // Encoded Yjs state vector from the client.
+  bytes state_vector = 3;
+}
+
+// The updates the client is missing, plus the server's current state vector.
+message DocSyncResponse {
+  // Last stored update sequence for the page.
+  uint64 sequence = 1;
+  // One encoded Yjs update containing everything the client lacks.
+  bytes update = 2;
+  // Encoded state vector of the stored document.
+  bytes state_vector = 3;
+}
+
+// Stores one validated Yjs update.
+message DocUpdateRequest {
+  // Page the update belongs to.
+  string page_id = 1;
+  // Client-generated id of this editor connection, as a UUID.
+  string connection_id = 2;
+  // Encoded Yjs update bytes.
+  bytes update = 3;
+}
+
+// The position the stored update received.
+message DocUpdateResponse {
+  // One-based position of the update in the page's append-only log.
+  uint64 sequence = 1;
+}
+
+// Reports one collaborator's ephemeral cursor.
+message DocAwarenessRequest {
+  // Page the cursor belongs to.
+  string page_id = 1;
+  // Client-generated id of this editor connection, as a UUID.
+  string connection_id = 2;
+  // Opaque cursor position.
+  bytes cursor = 3;
+  // Opaque selection range.
+  bytes selection = 4;
+  // Display name shown to collaborators.
+  string user_name = 5;
+  // Chosen collaborator color.
+  string color = 6;
+}
+
+// Empty acknowledgement; awareness is never stored.
+message DocAwarenessResponse {}
+
+// Closes one editor connection's subscription.
+message DocUnsubscribeRequest {
+  // Page being closed.
+  string page_id = 1;
+  // Client-generated id of the editor connection.
+  string connection_id = 2;
+}
+
+// Empty acknowledgement.
+message DocUnsubscribeResponse {}
+
+// Asks for a new revision of the currently merged Markdown body.
+message DocSaveVersionRequest {
+  // Page whose body should be versioned.
+  string page_id = 1;
+}
+
+// The new version number.
+message DocSaveVersionResponse {
+  // Version recorded in `doc_page_revisions`.
+  int32 version = 1;
+}

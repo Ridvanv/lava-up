@@ -1,0 +1,3 @@
+{% extends "email/layout.txt" %}
+{% block content %}Two-factor authentication for your Lava Up account was {{ email.change }}.
+If this wasn't you, change your password immediately and contact an administrator.{% endblock %}

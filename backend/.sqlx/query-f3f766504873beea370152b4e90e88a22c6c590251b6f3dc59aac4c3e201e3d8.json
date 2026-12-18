@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE notifications.notifications SET read_at = clock_timestamp()\nWHERE user_id = $1 AND read_at IS NULL\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f3f766504873beea370152b4e90e88a22c6c590251b6f3dc59aac4c3e201e3d8"
+}

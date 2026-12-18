@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT lock.locked_by, locker.display_name AS locked_by_name, lock.hidden_from\nFROM tasks.backlog_point_locks lock\nJOIN auth.users locker ON locker.id = lock.locked_by\nWHERE lock.workspace_id = $1\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "locked_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "tasks.backlog_point_locks",
+            "name": "locked_by"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "locked_by_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "auth.users",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "hidden_from",
+        "type_info": "UuidArray",
+        "origin": {
+          "Table": {
+            "table": "tasks.backlog_point_locks",
+            "name": "hidden_from"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "59df3a44600ffe877419605110d599b43998dbc04e5c8e2691c85ed61e8dd7f6"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM auth.sessions WHERE id IN (\nSELECT id FROM auth.sessions\nWHERE refresh_expires_at < now() - $1::interval\nLIMIT $2)\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Interval",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ed0496a6ca2fb9fd317055cda6cd2714e5315225b4de93de001d003028eb73b6"
+}

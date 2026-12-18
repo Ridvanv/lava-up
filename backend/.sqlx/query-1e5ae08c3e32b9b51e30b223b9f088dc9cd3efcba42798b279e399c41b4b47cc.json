@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM docs.doc_page_subscriptions sub\nUSING docs.doc_pages page JOIN docs.docs doc ON doc.id = page.doc_id\nWHERE sub.page_id = $1\n  AND (page.archived_at IS NOT NULL OR doc.archived_at IS NOT NULL\n       OR NOT docs.doc_is_visible(doc.id, sub.user_id,\n             EXISTS (SELECT 1 FROM auth.users actor\n                     WHERE actor.id = sub.user_id AND actor.role = 'admin')))\nRETURNING sub.user_id,\n          CASE WHEN page.archived_at IS NOT NULL OR doc.archived_at IS NOT NULL\n               THEN 'page_archived' ELSE 'access_revoked' END AS \"reason!\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "docs.doc_page_subscriptions",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "reason!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "1e5ae08c3e32b9b51e30b223b9f088dc9cd3efcba42798b279e399c41b4b47cc"
+}

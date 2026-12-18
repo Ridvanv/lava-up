@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO tasks.sprint_point_locks (sprint_id, locked_by, hidden_from)\nVALUES ($1, $2, $3)\nON CONFLICT (sprint_id) DO UPDATE\nSET hidden_from = EXCLUDED.hidden_from,\n    updated_at = now()\nWHERE tasks.sprint_point_locks.locked_by = EXCLUDED.locked_by\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "46a52768ae7b856fea418b76e879a57f80e7f34bc35791197f7d8e3027eb8856"
+}

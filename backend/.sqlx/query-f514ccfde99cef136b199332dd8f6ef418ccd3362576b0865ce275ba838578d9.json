@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE auth.sessions SET created_at = now() - interval '31 days',\n                             expires_at = now() - interval '30 days',\n                             refresh_expires_at = now() - interval '1 second',\n                             family_expires_at = now() - interval '1 second'\n         WHERE user_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f514ccfde99cef136b199332dd8f6ef418ccd3362576b0865ce275ba838578d9"
+}

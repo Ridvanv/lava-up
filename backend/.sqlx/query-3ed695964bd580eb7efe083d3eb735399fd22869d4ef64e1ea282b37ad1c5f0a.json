@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE moved AS (\n    SELECT id, id AS root_id, sprint_id AS from_id FROM tasks.tasks WHERE id = ANY($1)\n    UNION ALL\n    SELECT child.id, moved.root_id, moved.from_id\n    FROM tasks.tasks child JOIN moved ON child.parent_task_id = moved.id\n)\nINSERT INTO tasks.task_activity\n    (task_id, kind, actor_id, automation_id, chain_depth, details)\nSELECT moved.id, 'sprint_changed', $2, $4, $5,\n       jsonb_build_object('from', moved.from_id, 'to', $3::uuid)\n       || CASE WHEN moved.id = moved.root_id THEN '{}'::jsonb\n               ELSE jsonb_build_object('with_parent', moved.root_id) END\nFROM moved\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3ed695964bd580eb7efe083d3eb735399fd22869d4ef64e1ea282b37ad1c5f0a"
+}

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO tasks.task_tags (task_id, workspace_id, tag_id, added_by) VALUES ($1, $2, $3, $4)\nON CONFLICT (task_id, tag_id) DO NOTHING\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cc78ea0a465ab3cf77a3a46de52cdd21d1466f7db6500691d56e969802ebf3fc"
+}

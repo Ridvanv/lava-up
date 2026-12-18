@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO chat.channel_members (channel_id, user_id, last_read_at) VALUES ($1, $2, now())\nON CONFLICT (channel_id, user_id) DO UPDATE SET last_read_at = now()\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4163795774befe380073dbcef8e39029ea2d11d586795d029937442dc53e3a45"
+}

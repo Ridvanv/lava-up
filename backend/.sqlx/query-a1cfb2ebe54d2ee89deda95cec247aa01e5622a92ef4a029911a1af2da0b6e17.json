@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE ancestors AS (\n    SELECT parent.id, parent.parent_task_id, parent.archived_at\n    FROM tasks.tasks child JOIN tasks.tasks parent ON parent.id = child.parent_task_id\n    WHERE child.id = $1\n    UNION ALL\n    SELECT task.id, task.parent_task_id, task.archived_at\n    FROM tasks.tasks task JOIN ancestors ON task.id = ancestors.parent_task_id\n)\nSELECT EXISTS (SELECT 1 FROM ancestors WHERE archived_at IS NOT NULL) AS \"found!\"\n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "found!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a1cfb2ebe54d2ee89deda95cec247aa01e5622a92ef4a029911a1af2da0b6e17"
+}

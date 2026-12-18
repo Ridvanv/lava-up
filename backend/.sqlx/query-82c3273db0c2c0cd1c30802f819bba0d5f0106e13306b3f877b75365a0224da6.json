@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO workspaces.workspace_members (workspace_id, user_id, weekly_capacity_minutes, work_days)\nVALUES ($1, $2, $3, $4)\nON CONFLICT (workspace_id, user_id)\nDO UPDATE SET weekly_capacity_minutes = $3, work_days = $4\n",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "82c3273db0c2c0cd1c30802f819bba0d5f0106e13306b3f877b75365a0224da6"
+}
