@@ -4,6 +4,8 @@
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import PanelLeftOpenIcon from '@lucide/svelte/icons/panel-left-open';
 	import SparklesIcon from '@lucide/svelte/icons/sparkles';
+	import { resolve } from '$app/paths';
+	import { BrandMark } from '#lib/components/custom/brand-mark/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import AiSheet from '#lib/features/ai/AiSheet.svelte';
 	import NotificationBell from '#lib/features/notifications/NotificationBell.svelte';
@@ -18,6 +20,13 @@
 
 <!-- Top bar, full width, 48 px. Search and quick actions arrive with their features. -->
 <header class="flex h-12 shrink-0 items-center gap-2 border-b border-line2 bg-side px-3">
+	<a
+		href={resolve('/(protected)/dashboard')}
+		aria-label="Lava Up home"
+		class="mr-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+	>
+		<BrandMark size="sm" />
+	</a>
 	<WorkspaceMenu />
 	{#if !shell.sidebarOpen}
 		<Button

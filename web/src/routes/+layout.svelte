@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../app.css';
-	import favicon from '#lib/assets/favicon.svg';
+	import favicon from '#lib/assets/brand-icon.svg';
 	import AppProvider from '#lib/providers/app/AppProvider.svelte';
 	import UserProvider from '#lib/providers/user/UserProvider.svelte';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';

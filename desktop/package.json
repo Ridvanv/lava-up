@@ -8,7 +8,7 @@
 	"scripts": {
 		"build": "node scripts/build.ts",
 		"dev": "node scripts/dev.ts",
-		"start": "electron .",
+		"start": "node scripts/start.ts",
 		"typecheck": "tsc -p tsconfig.json",
 		"test": "vitest run"
 	},

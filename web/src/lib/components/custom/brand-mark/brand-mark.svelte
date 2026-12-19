@@ -1,16 +1,13 @@
 <script lang="ts" module>
 	import { tv, type VariantProps } from 'tailwind-variants';
 
-	/** The Lava Up tile: lava gradient + flame. The only place the gradient is used. */
+	/** The Lava Up tile: the smiling purple flame (same art as the desktop app icon). */
 	export const brandMarkVariants = tv({
-		base: [
-			'inline-flex shrink-0 items-center justify-center bg-linear-to-br from-[#ff7a45] via-[#f0457a] to-lava',
-			'text-white shadow-[0_6px_18px_rgba(240,69,122,.35)]'
-		],
+		base: 'inline-block shrink-0 shadow-[0_6px_18px_rgba(147,51,234,.35)]',
 		variants: {
 			size: {
-				sm: 'size-7 rounded-md [&_svg]:size-3.5',
-				default: 'size-9 rounded-lg [&_svg]:size-4'
+				sm: 'size-7 rounded-md',
+				default: 'size-9 rounded-lg'
 			}
 		},
 		defaultVariants: { size: 'default' }
@@ -20,21 +17,20 @@
 </script>
 
 <script lang="ts">
-	import FlameIcon from '@lucide/svelte/icons/flame';
-	import type { HTMLAttributes } from 'svelte/elements';
+	import type { HTMLImgAttributes } from 'svelte/elements';
+	import brandIcon from '#lib/assets/brand-icon.svg';
 	import { cn, type WithElementRef } from '#lib/utils.js';
 
-	type Props = WithElementRef<HTMLAttributes<HTMLSpanElement>> & { size?: BrandMarkSize };
+	type Props = WithElementRef<Omit<HTMLImgAttributes, 'src' | 'alt'>> & { size?: BrandMarkSize };
 	let { ref = $bindable(null), class: className, size, ...restProps }: Props = $props();
 </script>
 
-<span
+<img
 	bind:this={ref}
 	data-slot="brand-mark"
-	role="img"
-	aria-label="Lava Up"
+	src={brandIcon}
+	alt="Lava Up"
+	draggable="false"
 	class={cn(brandMarkVariants({ size }), className)}
 	{...restProps}
->
-	<FlameIcon strokeWidth={2.25} aria-hidden="true" />
-</span>
+/>

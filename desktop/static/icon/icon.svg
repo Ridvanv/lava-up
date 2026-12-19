@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c1230"/>
+      <stop offset="1" stop-color="#0b0810"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.62" r="0.5">
+      <stop offset="0" stop-color="#9333ea" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#9333ea" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="outer" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#6d28d9"/>
+      <stop offset="0.6" stop-color="#7e22ce"/>
+      <stop offset="1" stop-color="#4c1d95"/>
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#c084fc"/>
+      <stop offset="0.7" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#9333ea"/>
+    </linearGradient>
+    <linearGradient id="core" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fdf4ff"/>
+      <stop offset="0.65" stop-color="#f5d0fe"/>
+      <stop offset="1" stop-color="#e879f9"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+  </defs>
+
+  <!-- tile -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <g clip-path="url(#tile)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#halo)"/>
+
+    <!-- glow behind flame -->
+    <path filter="url(#glow)" fill="#a855f7" opacity="0.7"
+      d="M512 880 C330 880 240 760 250 620 C258 500 330 430 360 330 C390 400 410 430 440 450 C430 350 470 230 545 160 C545 270 605 335 645 385 C665 335 675 305 695 265 C765 365 800 470 790 610 C780 780 680 880 512 880 Z"/>
+
+    <!-- outer flame -->
+    <path fill="url(#outer)"
+      d="M512 880 C330 880 240 760 250 620 C258 500 330 430 360 330 C390 400 410 430 440 450 C430 350 470 230 545 160 C545 270 605 335 645 385 C665 335 675 305 695 265 C765 365 800 470 790 610 C780 780 680 880 512 880 Z"/>
+
+    <!-- middle flame -->
+    <path fill="url(#mid)"
+      d="M512 862 C372 862 296 770 304 652 C310 566 362 508 388 440 C412 488 432 508 458 522 C452 440 482 352 548 284 C553 372 598 430 628 468 C643 434 652 410 664 380 C716 458 740 546 732 644 C722 786 642 862 512 862 Z"/>
+
+    <!-- core -->
+    <path fill="url(#core)"
+      d="M512 850 C405 850 346 782 352 696 C357 622 410 584 440 534 C462 574 482 594 506 604 C514 556 540 516 578 486 C598 556 664 596 670 694 C676 790 614 850 512 850 Z"/>
+
+    <!-- face -->
+    <g fill="#2e1065">
+      <ellipse cx="458" cy="690" rx="27" ry="38"/>
+      <ellipse cx="572" cy="690" rx="27" ry="38"/>
+    </g>
+    <g fill="#ffffff">
+      <circle cx="467" cy="676" r="10"/>
+      <circle cx="581" cy="676" r="10"/>
+    </g>
+    <g fill="#f472b6" opacity="0.45">
+      <ellipse cx="412" cy="748" rx="26" ry="15"/>
+      <ellipse cx="618" cy="748" rx="26" ry="15"/>
+    </g>
+    <path fill="#2e1065" d="M444 748 Q515 770 586 748 Q578 818 515 820 Q452 818 444 748 Z"/>
+    <path fill="#f472b6" d="M478 800 Q515 784 552 800 Q536 818 515 818 Q494 818 478 800 Z"/>
+
+    <!-- embers -->
+    <g fill="#e9d5ff">
+      <circle cx="300" cy="300" r="9" opacity="0.8"/>
+      <circle cx="745" cy="215" r="7" opacity="0.7"/>
+      <circle cx="790" cy="340" r="5" opacity="0.6"/>
+      <circle cx="250" cy="430" r="5" opacity="0.6"/>
+      <circle cx="640" cy="230" r="5" opacity="0.6"/>
+    </g>
+  </g>
+</svg>

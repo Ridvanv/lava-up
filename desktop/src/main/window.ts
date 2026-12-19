@@ -3,6 +3,7 @@ import { BrowserWindow, shell, type Session } from 'electron';
 import { isAppUrl, isSafeExternalUrl } from './navigation.ts';
 
 const OFFLINE_PAGE = path.join(__dirname, '..', '..', 'static', 'offline.html');
+export const APP_ICON = path.join(__dirname, '..', '..', 'static', 'icon', 'icon.png');
 
 /** A page of the app that asks for its own window (e.g. the chat pop-out: `/chat?window=chat`). */
 export function isPopOutUrl(url: string, appOrigin: string): boolean {
@@ -25,6 +26,7 @@ export function createAppWindow(
 		minWidth: popOut ? 420 : 960,
 		minHeight: popOut ? 480 : 640,
 		title: 'Lava Up',
+		icon: APP_ICON,
 		backgroundColor: '#111116',
 		show: false,
 		webPreferences: {

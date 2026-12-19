@@ -3,12 +3,12 @@
  * preload in watch mode and starts Electron. Rebuilt main code restarts Electron.
  */
 import { spawn, type ChildProcess } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { context } from 'esbuild';
 import { builds } from './build-config.ts';
+import { electronBinary } from './electron-binary.ts';
 
 const appUrl = process.env['LAVAUP_APP_URL'] ?? 'http://localhost:3000';
-const electronBinary = createRequire(import.meta.url)('electron') as unknown as string;
+const binary = electronBinary();
 
 async function waitForApp(timeoutMs = 20 * 60_000): Promise<void> {
 	const started = Date.now();
@@ -33,7 +33,7 @@ let electron: ChildProcess | null = null;
 let restarting = false;
 
 function startElectron(): void {
-	electron = spawn(electronBinary, ['.'], {
+	electron = spawn(binary, ['.'], {
 		stdio: 'inherit',
 		env: { ...process.env, LAVAUP_APP_URL: appUrl }
 	});

@@ -1,7 +1,9 @@
 import { app, BrowserWindow, clipboard, ipcMain, session } from 'electron';
 import { isCopyableText } from './clipboard.ts';
 import { isAppUrl, resolveAppUrl } from './navigation.ts';
-import { createAppWindow } from './window.ts';
+import { APP_ICON, createAppWindow } from './window.ts';
+
+app.setName('Lava Up');
 
 // Plan 17.4: the URL is baked in at package time; LAVAUP_APP_URL overrides it in development.
 const appUrl = resolveAppUrl(process.env['LAVAUP_APP_URL'], app.isPackaged);
@@ -22,6 +24,9 @@ if (!app.requestSingleInstanceLock()) {
 	});
 
 	void app.whenReady().then(() => {
+		// Unpackaged runs show Electron's own dock icon on macOS; a packaged build takes static/icon/icon.icns.
+		if (process.platform === 'darwin' && !app.isPackaged) app.dock?.setIcon(APP_ICON);
+
 		// Cookies live in Chromium's encrypted store; the main process never reads them.
 		const appSession = session.fromPartition('persist:lavaup');
 		appSession.setPermissionRequestHandler((contents, permission, callback) => {

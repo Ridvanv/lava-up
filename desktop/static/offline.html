@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-C2VcuLNFRFx6muJAIyKGv2ZwHxgSwYW1xTsO9OtkYhw='" />
+		<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'sha256-C2VcuLNFRFx6muJAIyKGv2ZwHxgSwYW1xTsO9OtkYhw='" />
 		<title>Lava Up — Offline</title>
 		<style>
 			html { color-scheme: dark; }
@@ -16,6 +16,7 @@
 	</head>
 	<body>
 		<main>
+			<img src="icon/icon.svg" alt="" width="72" height="72" />
 			<h1>Can't reach Lava Up</h1>
 			<p>Check your connection, or make sure the local stack is running (pnpm stack:up).</p>
 			<button id="retry" type="button">Try again</button>
